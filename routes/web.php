@@ -60,6 +60,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('tickets/{ticket}/resolve', [TicketController::class, 'resolve'])->name('tickets.resolve');
     Route::patch('tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
     Route::patch('tickets/{ticket}/complete', [TicketController::class, 'markCompleted'])->name('tickets.complete');
+    Route::patch('tickets/{ticket}/hold', [TicketController::class, 'hold'])->name('tickets.hold');
+    Route::patch('tickets/{ticket}/resume', [TicketController::class, 'resume'])->name('tickets.resume');
     Route::patch('tickets/{ticket}/sla', [TicketController::class, 'updateSla'])->name('tickets.update-sla');
 
     // ─── Export Routes ──────────────────────────────────
@@ -200,5 +202,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
+require __DIR__.'/auth.php';
 
-require __DIR__ . '/auth.php';
+// ─── Email Preview (temporary) ────────────────────
+require __DIR__.'/email-preview.php';

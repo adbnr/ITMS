@@ -59,7 +59,7 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket)
     {
-        $ticket->load(['creator', 'assignee', 'closedByUser', 'category', 'comments.user', 'attachments', 'reporter']);
+        $ticket->load(['creator', 'assignee', 'closedByUser', 'category', 'comments.user', 'attachments', 'reporter', 'statusLogs.changedByUser']);
         return view('tickets.show', compact('ticket'));
     }
 
@@ -126,6 +126,27 @@ class TicketController extends Controller
 
         return redirect()->route('tickets.show', $ticket)
             ->with('success', 'Ticket closed.');
+    }
+
+    public function hold(Request $request, Ticket $ticket)
+    {
+        $request->validate([
+            'on_hold_reason' => 'required|in:waiting_for_parts,waiting_for_vendor,waiting_for_user,waiting_for_approval',
+            'on_hold_note' => 'nullable|string',
+        ]);
+
+        $this->ticketService->hold($ticket, $request->on_hold_reason, $request->on_hold_note);
+
+        return redirect()->route('tickets.show', $ticket)
+            ->with('success', 'Ticket placed on hold.');
+    }
+
+    public function resume(Ticket $ticket)
+    {
+        $this->ticketService->resume($ticket);
+
+        return redirect()->route('tickets.show', $ticket)
+            ->with('success', 'Ticket resumed to In Progress.');
     }
 
     public function markCompleted(Ticket $ticket)

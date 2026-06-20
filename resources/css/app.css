@@ -737,6 +737,11 @@ body {
     color: #475569;
 }
 
+.badge-on-hold {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
 .badge-critical {
     background: #fee2e2;
     color: #991b1b;

@@ -166,7 +166,7 @@
 
 {{-- Status Progress Bar --}}
 @php
-    $statuses = ['Open', 'In Progress', 'Resolved', 'Closed'];
+    $statuses = ['Open', 'In Progress', 'On Hold', 'Resolved', 'Closed'];
     $currentIdx = array_search($ticket->status, $statuses);
 @endphp
 <div class="status-progress animate-in" style="animation-delay:0.1s">
@@ -176,7 +176,11 @@
                 @if($idx < $currentIdx)
                     <i class="fas fa-check"></i>
                 @elseif($idx == $currentIdx)
-                    <i class="fas fa-circle" style="font-size:10px"></i>
+                    @if($st === 'On Hold')
+                        <i class="fas fa-pause" style="font-size:12px"></i>
+                    @else
+                        <i class="fas fa-circle" style="font-size:10px"></i>
+                    @endif
                 @else
                     <i class="fas fa-circle" style="font-size:8px"></i>
                 @endif
@@ -211,6 +215,7 @@
                     $badgeClass = match($ticket->status) {
                         'Open' => 'badge-open',
                         'In Progress' => 'badge-progress',
+                        'On Hold' => 'badge-on-hold',
                         'Resolved' => 'badge-resolved',
                         'Closed' => 'badge-closed',
                         default => 'badge-open',
@@ -222,7 +227,12 @@
         <div class="detail-row">
             <span class="detail-label">SLA Deadline</span>
             <span class="detail-value" style="{{ $ticket->isOverdue() ? 'color:var(--red)' : '' }}">
-                {{ $ticket->sla_deadline?->format('d M Y, H:i') ?? '-' }}
+                @if($ticket->total_hold_minutes > 0)
+                    {{ $ticket->getEffectiveSlaDeadline()->format('d M Y, H:i') }}
+                    <span style="font-size:10px; color:#9a3412; font-weight:400;">(adjusted)</span>
+                @else
+                    {{ $ticket->sla_deadline?->format('d M Y, H:i') ?? '-' }}
+                @endif
                 @if($ticket->isOverdue()) <i class="fas fa-exclamation-triangle"></i> @endif
             </span>
         </div>
@@ -234,6 +244,18 @@
             <span class="detail-label">Tanggal Lapor</span>
             <span class="detail-value">{{ $ticket->created_at->format('d M Y, H:i') }}</span>
         </div>
+
+        {{-- On Hold Info --}}
+        @if($ticket->isOnHold())
+        <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:12px; margin-top:10px;">
+            <div style="font-size:11px; font-weight:700; color:#9a3412; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">⏸ Tiket Sedang Ditunda</div>
+            <div style="font-size:13px; font-weight:700; color:#9a3412;">{{ $ticket->getHoldReasonLabel() }}</div>
+            @if($ticket->on_hold_note)
+            <div style="font-size:12px; color:#78350f; margin-top:4px; line-height:1.5;">{{ $ticket->on_hold_note }}</div>
+            @endif
+            <div style="font-size:11px; color:#b45309; margin-top:6px;">Sejak {{ $ticket->on_hold_at?->format('d M Y, H:i') ?? '-' }}</div>
+        </div>
+        @endif
     </div>
 
     <div class="detail-card">
@@ -263,7 +285,34 @@
 </div>
 @endif
 
-<div style="text-align:center; margin-top:28px;" class="animate-in" style="animation-delay:0.25s">
+{{-- Status History Timeline --}}
+@if($ticket->statusLogs->isNotEmpty())
+<div class="timeline-card animate-in" style="animation-delay:0.25s; margin-top: 20px;">
+    <h3><i class="fas fa-history" style="color:var(--primary-lighter)"></i> Riwayat Status</h3>
+    @foreach($ticket->statusLogs as $log)
+        <div class="timeline-item">
+            <div class="timeline-dot" style="background: {{ $log->new_status === 'On Hold' ? '#f59e0b' : ($log->new_status === 'Resolved' ? '#10b981' : 'var(--primary-lighter)') }};"></div>
+            <div class="timeline-content">
+                <p>
+                    @if($log->old_status)
+                        <span style="color:var(--gray-400); font-size:12px;">{{ $log->old_status }}</span> →
+                    @endif
+                    <strong>{{ $log->new_status }}</strong>
+                    @if($log->on_hold_reason)
+                        <span style="color:#9a3412; font-size:12px;">— {{ $log->hold_reason_label }}</span>
+                    @endif
+                </p>
+                @if($log->note)
+                    <p style="font-size:12px; color:var(--gray-500); margin-top:2px;">{{ $log->note }}</p>
+                @endif
+                <div class="timeline-date">{{ $log->changed_at->format('d M Y, H:i') }}</div>
+            </div>
+        </div>
+    @endforeach
+</div>
+@endif
+
+<div style="text-align:center; margin-top:28px;" class="animate-in" style="animation-delay:0.3s">
     <a href="{{ route('helpdesk.index') }}" class="btn btn-secondary"><i class="fas fa-home"></i> Kembali ke Beranda</a>
 </div>
 @endsection

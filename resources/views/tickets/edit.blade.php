@@ -39,8 +39,8 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Status</label>
-                                <select name="status" class="mt-1 block w-full rounded-md border-gray-300">
-                                    @foreach(['Open', 'In Progress', 'Resolved', 'Closed'] as $s)
+                                <select name="status" id="edit-status-select" class="mt-1 block w-full rounded-md border-gray-300" onchange="document.getElementById('on-hold-fields').style.display = this.value === 'On Hold' ? 'block' : 'none'">
+                                    @foreach(['Open', 'In Progress', 'On Hold', 'Resolved', 'Closed'] as $s)
                                         <option value="{{ $s }}" {{ old('status', $ticket->status) == $s ? 'selected' : '' }}>{{ $s }}</option>
                                     @endforeach
                                 </select>
@@ -58,6 +58,19 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Resolution Note</label>
                             <textarea name="resolution_note" rows="3" class="mt-1 block w-full rounded-md border-gray-300">{{ old('resolution_note', $ticket->resolution_note) }}</textarea>
+                        </div>
+
+                        {{-- On Hold Fields --}}
+                        <div id="on-hold-fields" style="display: {{ old('status', $ticket->status) === 'On Hold' ? 'block' : 'none' }}; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 16px;">
+                            <label class="block text-sm font-medium" style="color: #9a3412; margin-bottom: 8px;">Alasan Penundaan</label>
+                            <select name="on_hold_reason" class="mt-1 block w-full rounded-md border-gray-300">
+                                <option value="">Pilih alasan...</option>
+                                @foreach(\App\Models\TicketStatusLog::HOLD_REASONS as $key => $label)
+                                    <option value="{{ $key }}" {{ old('on_hold_reason', $ticket->on_hold_reason) == $key ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <label class="block text-sm font-medium" style="color: #9a3412; margin-top: 12px; margin-bottom: 4px;">Catatan</label>
+                            <textarea name="on_hold_note" rows="2" class="mt-1 block w-full rounded-md border-gray-300" placeholder="Detail tambahan (misal: PO number, ETA, dll)">{{ old('on_hold_note', $ticket->on_hold_note) }}</textarea>
                         </div>
                         <div class="flex justify-end gap-3">
                             <a href="{{ route('tickets.show', $ticket) }}" class="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</a>

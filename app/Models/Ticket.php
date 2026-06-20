@@ -24,6 +24,10 @@ class Ticket extends Model
         'reporter_id',
         'assigned_to',
         'sla_deadline',
+        'on_hold_reason',
+        'on_hold_note',
+        'on_hold_at',
+        'total_hold_minutes',
         'resolved_at',
         'resolution_note',
         'closed_by',
@@ -36,7 +40,9 @@ class Ticket extends Model
     {
         return [
             'sla_deadline' => 'datetime',
+            'on_hold_at' => 'datetime',
             'resolved_at' => 'datetime',
+            'total_hold_minutes' => 'integer',
         ];
     }
 
@@ -82,11 +88,16 @@ class Ticket extends Model
         return $this->hasMany(Incident::class , 'related_ticket_id');
     }
 
+    public function statusLogs(): HasMany
+    {
+        return $this->hasMany(TicketStatusLog::class)->orderByDesc('changed_at');
+    }
+
     // ─── Scopes ─────────────────────────────────────────
 
     public function scopeActive($query)
     {
-        return $query->whereIn('status', ['Open', 'In Progress']);
+        return $query->whereIn('status', ['Open', 'In Progress', 'On Hold']);
     }
 
     public function scopeHistory($query)
@@ -99,6 +110,11 @@ class Ticket extends Model
         return $query->where('status', 'Open');
     }
 
+    public function scopeOnHold($query)
+    {
+        return $query->where('status', 'On Hold');
+    }
+
     public function scopePublic($query)
     {
         return $query->where('source', 'public');
@@ -107,8 +123,8 @@ class Ticket extends Model
     public function scopeOverdue($query)
     {
         return $query->whereNotNull('sla_deadline')
-            ->where('sla_deadline', '<', now())
-            ->whereNotIn('status', ['Resolved', 'Closed']);
+            ->whereRaw('DATE_ADD(sla_deadline, INTERVAL total_hold_minutes MINUTE) < ?', [now()])
+            ->whereNotIn('status', ['Resolved', 'Closed', 'On Hold']);
     }
 
     public function scopeByPriority($query, string $priority)
@@ -116,13 +132,39 @@ class Ticket extends Model
         return $query->where('priority', $priority);
     }
 
-    // ─── Helpers ────────────────────────────────────────
+    // ─── Helpers ────────────────────────────────
 
     public function isOverdue(): bool
     {
-        return $this->sla_deadline
-            && $this->sla_deadline->isPast()
-            && !in_array($this->status, ['Resolved', 'Closed']);
+        if (! $this->sla_deadline || in_array($this->status, ['Resolved', 'Closed', 'On Hold'])) {
+            return false;
+        }
+
+        return $this->getEffectiveSlaDeadline()->isPast();
+    }
+
+    public function isOnHold(): bool
+    {
+        return $this->status === 'On Hold';
+    }
+
+    public function getEffectiveSlaDeadline(): \DateTimeInterface
+    {
+        if (! $this->sla_deadline) {
+            return now();
+        }
+
+        return $this->sla_deadline->copy()->addMinutes($this->total_hold_minutes ?? 0);
+    }
+
+    public function getHoldReasonLabel(): string
+    {
+        return TicketStatusLog::HOLD_REASONS[$this->on_hold_reason] ?? $this->on_hold_reason ?? '-';
+    }
+
+    public function getAllStatuses(): array
+    {
+        return ['Open', 'In Progress', 'On Hold', 'Resolved', 'Closed'];
     }
 
     public static function generateTicketNumber(): string

@@ -7,6 +7,11 @@
 
         <title>{{ config('app.name', 'ITMS') }}</title>
 
+        {{-- Favicon --}}
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +30,7 @@
             <aside class="sidebar" :class="{ 'open': sidebarOpen }">
                 {{-- Brand --}}
                 <div class="sidebar-brand">
-                    <div class="sidebar-brand-icon">IT</div>
+                    <img src="/logo.png" alt="ITMS" style="width:36px; height:36px; border-radius:8px; object-fit:contain; background:#fff; padding:2px;">
                     <div>
                         <div class="sidebar-brand-text">ITMS <span class="sidebar-brand-version">v1.0</span></div>
                     </div>

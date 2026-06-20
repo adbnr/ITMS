@@ -8,6 +8,14 @@
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <a href="{{ route('tickets.edit', $ticket) }}" style="background: #f1f5f9; color: var(--text-secondary); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;">Edit</a>
             @if($ticket->status !== 'Closed')
+                @if($ticket->status === 'On Hold')
+                <form method="POST" action="{{ route('tickets.resume', $ticket) }}" style="display: inline;">
+                    @csrf @method('PATCH')
+                    <button style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer;">▶ Resume</button>
+                </form>
+                @elseif($ticket->status !== 'Resolved')
+                <button type="button" onclick="document.getElementById('hold-modal').style.display='flex'" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer;">⏸ On Hold</button>
+                @endif
                 @if($ticket->status !== 'Resolved')
                 <form method="POST" action="{{ route('tickets.resolve', $ticket) }}" style="display: inline;">
                     @csrf @method('PATCH')
@@ -193,6 +201,45 @@
                             <div style="color: var(--text-primary);">{{ $ticket->closedByUser->name }}</div>
                         </div>
                         @endif
+
+                        {{-- On Hold Info --}}
+                        @if($ticket->isOnHold())
+                        <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 14px; margin-top: 4px;">
+                            <div style="font-size: 11px; font-weight: 700; color: #9a3412; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">⏸ On Hold</div>
+                            <div style="font-size: 13px; font-weight: 700; color: #9a3412; margin-bottom: 4px;">{{ $ticket->getHoldReasonLabel() }}</div>
+                            @if($ticket->on_hold_note)
+                            <div style="font-size: 12px; color: #78350f; line-height: 1.5;">{{ $ticket->on_hold_note }}</div>
+                            @endif
+                            <div style="font-size: 11px; color: #b45309; margin-top: 8px;">
+                                Sejak {{ $ticket->on_hold_at?->format('d M Y, H:i') ?? '-' }}
+                                @if($ticket->on_hold_at) ({{ $ticket->on_hold_at->diffForHumans() }}) @endif
+                            </div>
+                        </div>
+                        @endif
+
+                        {{-- Total Hold Duration --}}
+                        @if($ticket->total_hold_minutes > 0)
+                        <div>
+                            <div style="color: var(--text-muted); font-size: 12px; margin-bottom: 4px;">Total Hold Duration</div>
+                            <div style="color: var(--text-primary);">
+                                @if($ticket->total_hold_minutes >= 60)
+                                    {{ floor($ticket->total_hold_minutes / 60) }}j {{ $ticket->total_hold_minutes % 60 }}m
+                                @else
+                                    {{ $ticket->total_hold_minutes }}m
+                                @endif
+                            </div>
+                        </div>
+                        @endif
+
+                        {{-- Effective SLA --}}
+                        @if($ticket->total_hold_minutes > 0 && $ticket->sla_deadline)
+                        <div>
+                            <div style="color: var(--text-muted); font-size: 12px; margin-bottom: 4px;">Effective SLA</div>
+                            <div style="color: {{ $ticket->isOverdue() ? 'var(--danger)' : '#059669' }}; font-weight: 600; font-size: 13px;">
+                                {{ $ticket->getEffectiveSlaDeadline()->format('d M Y H:i') }}
+                            </div>
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -220,6 +267,71 @@
             @endif
         </div>
     </div>
+    {{-- Status Log Timeline --}}
+    @if($ticket->statusLogs->isNotEmpty())
+    <div style="margin-top: 24px;">
+        <div class="panel">
+            <div class="panel-header"><div class="panel-title">Riwayat Perubahan Status</div></div>
+            <div class="panel-body" style="padding: 0;">
+                <div style="overflow-x: auto;">
+                    <table class="data-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 160px;">Waktu</th>
+                                <th>Perubahan</th>
+                                <th>Alasan</th>
+                                <th>Catatan</th>
+                                <th>Oleh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($ticket->statusLogs as $log)
+                            <tr>
+                                <td style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">{{ $log->changed_at->format('d M Y, H:i') }}</td>
+                                <td>
+                                    @if($log->old_status)
+                                    <span class="badge badge-{{ strtolower(str_replace(' ', '-', $log->old_status)) }}" style="font-size: 11px;">{{ $log->old_status }}</span>
+                                    <span style="color: var(--text-muted); margin: 0 4px;">→</span>
+                                    @endif
+                                    <span class="badge badge-{{ strtolower(str_replace(' ', '-', $log->new_status)) }}" style="font-size: 11px;">{{ $log->new_status }}</span>
+                                </td>
+                                <td style="font-size: 13px;">{{ $log->hold_reason_label !== '-' ? $log->hold_reason_label : '-' }}</td>
+                                <td style="font-size: 13px; color: var(--text-secondary); max-width: 200px; overflow: hidden; text-overflow: ellipsis;">{{ $log->note ?? '-' }}</td>
+                                <td style="font-size: 13px;">{{ $log->changedByUser->name ?? '-' }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    {{-- Hold Modal --}}
+    <div id="hold-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 14px; padding: 28px; width: 460px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
+            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-primary);">⏸ Set Ticket On Hold</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">SLA akan di-pause selama tiket dalam status On Hold.</p>
+            <form method="POST" action="{{ route('tickets.hold', $ticket) }}">
+                @csrf @method('PATCH')
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 6px;">Alasan <span style="color: red;">*</span></label>
+                <select name="on_hold_reason" required style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; margin-bottom: 14px; outline: none;">
+                    <option value="">Pilih alasan...</option>
+                    @foreach(\App\Models\TicketStatusLog::HOLD_REASONS as $key => $label)
+                        <option value="{{ $key }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 6px;">Catatan</label>
+                <textarea name="on_hold_note" rows="3" placeholder="Detail tambahan (PO number, ETA, dll)" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; margin-bottom: 18px; outline: none; resize: vertical; font-family: inherit;"></textarea>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" onclick="document.getElementById('hold-modal').style.display='none'" style="background: #f1f5f9; color: var(--text-secondary); padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer;">Batal</button>
+                    <button type="submit" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; border: none; cursor: pointer;">Set On Hold</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </x-app-layout>
 
 <script>

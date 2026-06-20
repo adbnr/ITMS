@@ -3,7 +3,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
         <div>
             <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Tickets</h1>
-            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">Active support requests (Open & In Progress)</p>
+            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">Active support requests (Open, In Progress & On Hold)</p>
         </div>
         <div style="display: flex; gap: 10px;">
             <a href="{{ route('tickets.export') }}" class="badge badge-open" style="padding: 8px 16px; text-decoration: none; font-size: 13px;">
@@ -69,7 +69,12 @@
                             </td>
                             <td style="color: var(--text-primary); font-weight: 500;">{{ Str::limit($ticket->title, 45) }}</td>
                             <td><span class="badge badge-{{ strtolower($ticket->priority) }}">{{ $ticket->priority }}</span></td>
-                            <td><span class="badge badge-{{ strtolower(str_replace(' ', '-', $ticket->status)) }}">{{ $ticket->status }}</span></td>
+                            <td>
+                                <span class="badge badge-{{ strtolower(str_replace(' ', '-', $ticket->status)) }}">{{ $ticket->status }}</span>
+                                @if($ticket->isOnHold())
+                                <div style="font-size: 11px; color: #9a3412; margin-top: 2px;">{{ $ticket->getHoldReasonLabel() }}</div>
+                                @endif
+                            </td>
                             <td style="color: var(--text-secondary);">{{ $ticket->assignee->name ?? '-' }}</td>
                             <td style="font-size: 13px; {{ $ticket->isOverdue() ? 'color: var(--danger); font-weight: 700;' : 'color: var(--text-muted);' }}">
                                 {{ $ticket->sla_deadline?->format('d M H:i') ?? '-' }}

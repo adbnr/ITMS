@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'IT Helpdesk')</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -260,6 +263,7 @@
         .badge-progress { background: var(--yellow-light); color: var(--yellow); }
         .badge-resolved { background: var(--green-light); color: var(--green); }
         .badge-closed { background: var(--gray-200); color: var(--gray-600); }
+        .badge-on-hold { background: #ffedd5; color: #9a3412; }
         .badge-low { background: var(--green-light); color: var(--green); }
         .badge-medium { background: var(--yellow-light); color: var(--yellow); }
         .badge-high { background: #fed7d7; color: #c53030; }
@@ -276,11 +280,7 @@
         }
 
         /* ─── Animations ─────────────────────────── */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-in { animation: fadeInUp 0.5s ease-out forwards; }
+        .animate-in { opacity: 1; }
 
         /* ─── Grid ───────────────────────────────── */
         .grid-2 {
@@ -298,6 +298,7 @@
     {{-- Navbar --}}
     <nav class="navbar">
         <a href="{{ route('helpdesk.index') }}" class="navbar-brand">
+            <img src="/logo.png" alt="IT Helpdesk" style="width:36px; height:36px; border-radius:6px; object-fit:contain;">
             IT HELP<span>DESK</span>
         </a>
         <button class="mobile-toggle" onclick="document.querySelector('.navbar-links').classList.toggle('open')">

@@ -7,24 +7,18 @@ use App\Models\Ticket;
 use App\Models\TicketReporter;
 use App\Models\User;
 use App\Notifications\NewTicketNotification;
-use App\Repositories\Contracts\TicketRepositoryInterface;
 use App\Repositories\Contracts\TicketReporterRepositoryInterface;
+use App\Repositories\Contracts\TicketRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 class HelpdeskService
 {
-    public function __construct(private
-        TicketRepositoryInterface $ticketRepo, private
-        TicketReporterRepositoryInterface $reporterRepo, private
-        TicketService $ticketService,
-        )
-    {
-    }
+    public function __construct(private TicketRepositoryInterface $ticketRepo, private TicketReporterRepositoryInterface $reporterRepo, private TicketService $ticketService,
+    ) {}
 
     /**
      * Create a ticket from public submission.
@@ -99,14 +93,15 @@ class HelpdeskService
      */
     private function sendNotifications(Ticket $ticket, TicketReporter $reporter, string $trackingUrl): void
     {
-        if (!$this->isMailConfigured()) {
-            \Illuminate\Support\Facades\Log::info('Mail not configured — skipping email notifications for ticket: ' . $ticket->ticket_number);
+        if (! $this->isMailConfigured()) {
+            \Illuminate\Support\Facades\Log::info('Mail not configured — skipping email notifications for ticket: '.$ticket->ticket_number);
+
             return;
         }
 
         try {
             // Email to reporter
-            Mail::to($reporter->email)->queue(
+            Mail::to($reporter->email)->send(
                 new TicketCreatedMail($ticket, $reporter, $trackingUrl)
             );
 
@@ -118,9 +113,8 @@ class HelpdeskService
             if ($adminsAndManagers->isNotEmpty()) {
                 Notification::send($adminsAndManagers, new NewTicketNotification($ticket, $reporter));
             }
-        }
-        catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Failed to send ticket email notifications: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Failed to send ticket email notifications: '.$e->getMessage());
         }
     }
 
@@ -138,8 +132,8 @@ class HelpdeskService
 
         // For SMTP, check host is set
         if ($mailer === 'smtp') {
-            return !empty(config('mail.mailers.smtp.host'))
-                && !empty(config('mail.mailers.smtp.port'));
+            return ! empty(config('mail.mailers.smtp.host'))
+                && ! empty(config('mail.mailers.smtp.port'));
         }
 
         return true;
@@ -150,7 +144,9 @@ class HelpdeskService
      */
     public function trackTicket(string $ticketNumber): ?Ticket
     {
-        return Ticket::with(['category', 'reporter', 'assignee', 'comments' => function ($q) {
+        return Ticket::with(['category', 'reporter', 'assignee', 'statusLogs' => function ($q) {
+            $q->orderByDesc('changed_at');
+        }, 'comments' => function ($q) {
             $q->where('is_internal', false)->latest();
         }])
             ->where('ticket_number', $ticketNumber)
