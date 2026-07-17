@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class ,
             UserSeeder::class ,
             CategorySeeder::class ,
+            PrioritySeeder::class ,
             AssetSeeder::class ,
             TicketSeeder::class ,
             OperationsSeeder::class ,
