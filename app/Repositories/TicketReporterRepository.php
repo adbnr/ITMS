@@ -12,13 +12,13 @@ class TicketReporterRepository extends BaseRepository implements TicketReporterR
         parent::__construct($model);
     }
 
-    public function findByNikAndEmail(string $nik, string $email): ?TicketReporter
+    public function findByDepartmentAndEmail(string $department, string $email): ?TicketReporter
     {
-        return $this->model->where('nik', $nik)->where('email', $email)->first();
+        return $this->model->where('department', $department)->where('email', $email)->first();
     }
 
     public function findOrCreateByData(array $data): TicketReporter
     {
-        return TicketReporter::findOrCreateByNik($data);
+        return TicketReporter::findOrCreateByDepartment($data);
     }
 }

@@ -9,11 +9,14 @@ use App\Models\Ticket;
 use App\Models\TicketComment;
 use App\Models\TicketStatusLog;
 use App\Models\User;
+use App\Notifications\NewTicketNotification;
 use App\Repositories\Contracts\TicketRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 class TicketService
 {
@@ -52,9 +55,17 @@ class TicketService
             $data['status'] = 'Open';
             $data['sla_deadline'] = $this->calculateSlaDeadline($data['priority'] ?? 'Medium');
 
+            $assigneeId = $data['assigned_to'] ?? null;
+
             $ticket = $this->ticketRepo->create($data);
 
             $this->logStatusChange($ticket, null, 'Open', null, null, $creator->id);
+
+            $this->notifyAdminsOfNewTicket($ticket, $creator);
+
+            if ($assigneeId) {
+                $this->sendAssignmentEmail($ticket, (int) $assigneeId);
+            }
 
             return $ticket;
         });
@@ -69,6 +80,10 @@ class TicketService
 
             $oldStatus = $ticket->status;
             $newStatus = $data['status'] ?? $oldStatus;
+            $oldAssigneeId = $ticket->assigned_to;
+            $newAssigneeId = array_key_exists('assigned_to', $data)
+                ? $data['assigned_to']
+                : $oldAssigneeId;
 
             if ($newStatus === 'Resolved' && $oldStatus !== 'Resolved') {
                 $data['resolved_at'] = now();
@@ -97,6 +112,11 @@ class TicketService
                 $this->sendStatusChangeEmail($updated, $oldStatus, $newStatus, $data['on_hold_note'] ?? null, $changedBy);
             }
 
+            // Email newly assigned staff when assignee changes via edit form
+            if ($newAssigneeId && (int) $newAssigneeId !== (int) ($oldAssigneeId ?? 0)) {
+                $this->sendAssignmentEmail($updated, (int) $newAssigneeId);
+            }
+
             return $updated;
         });
     }
@@ -117,11 +137,7 @@ class TicketService
                 $this->sendStatusChangeEmail($updated, $oldStatus, $newStatus, null, auth()->id());
             }
 
-            // Email to assignee
-            $assignee = User::find($userId);
-            if ($assignee) {
-                $this->sendMailSafely(fn() => Mail::to($assignee->email)->send(new TicketAssignedMail($updated, $assignee)));
-            }
+            $this->sendAssignmentEmail($updated, $userId);
 
             return $updated;
         });
@@ -240,7 +256,23 @@ class TicketService
 
     public function delete(Ticket $ticket): bool
     {
-        return $this->ticketRepo->delete($ticket);
+        $ticket->load(['comments.attachments', 'attachments']);
+
+        $this->deleteAttachmentFiles($ticket->attachments);
+        $ticket->comments->each(fn ($comment) => $this->deleteAttachmentFiles($comment->attachments));
+
+        return DB::transaction(fn () => $ticket->forceDelete());
+    }
+
+    private function deleteAttachmentFiles($attachments): void
+    {
+        foreach ($attachments as $attachment) {
+            try {
+                Storage::disk('public')->delete($attachment->file_path);
+            } catch (\Throwable $e) {
+                Log::warning('Failed to delete attachment file: ' . $e->getMessage());
+            }
+        }
     }
 
     // ─── SLA Helpers ──────────────────────────────────
@@ -285,6 +317,43 @@ class TicketService
         ]);
     }
 
+    private function notifyAdminsOfNewTicket(Ticket $ticket, User $creator): void
+    {
+        $adminsAndManagers = User::query()
+            ->where('is_active', true)
+            ->whereNotNull('email')
+            ->where('email', '!=', '')
+            ->where('id', '!=', $creator->id)
+            ->whereHas('roles', function ($q) {
+                $q->whereIn('slug', ['admin', 'manager']);
+            })
+            ->get();
+
+        if ($adminsAndManagers->isEmpty()) {
+            return;
+        }
+
+        $this->sendMailSafely(function () use ($ticket, $creator, $adminsAndManagers) {
+            Notification::send(
+                $adminsAndManagers,
+                new NewTicketNotification($ticket, null, $creator)
+            );
+        });
+    }
+
+    private function sendAssignmentEmail(Ticket $ticket, int $userId): void
+    {
+        $assignee = User::find($userId);
+
+        if (! $assignee || empty($assignee->email)) {
+            return;
+        }
+
+        $this->sendMailSafely(
+            fn () => Mail::to($assignee->email)->send(new TicketAssignedMail($ticket, $assignee))
+        );
+    }
+
     private function sendStatusChangeEmail(Ticket $ticket, string $oldStatus, string $newStatus, ?string $note, ?int $changedBy): void
     {
         $changedByName = $changedBy ? User::find($changedBy)?->name : null;
@@ -307,7 +376,7 @@ class TicketService
 
         // Don't send if commenter is the same as recipient
         if ($recipientEmail && $commenter->email !== $recipientEmail) {
-            $this->sendMailSafely(fn() => Mail::to($recipientEmail)->send(new TicketCommentMail($ticket, $comment)));
+            $this->sendMailSafely(fn () => Mail::to($recipientEmail)->send(new TicketCommentMail($ticket, $comment)));
         }
     }
 

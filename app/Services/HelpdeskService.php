@@ -29,16 +29,28 @@ class HelpdeskService
             // 1. Find or create reporter
             $reporter = $this->reporterRepo->findOrCreateByData([
                 'full_name' => $data['full_name'],
-                'nik' => $data['nik'],
+                'department' => $data['department'],
                 'whatsapp' => $data['whatsapp'],
                 'email' => $data['email'],
             ]);
 
-            // 2. Handle attachment
-            $attachmentPath = null;
+            // 2. Handle attachments (multiple, max 5 — validated in StorePublicTicketRequest)
+            $attachments = [];
             if ($request->hasFile('attachment')) {
-                $file = $request->file('attachment');
-                $attachmentPath = $file->store('tickets/attachments', 'public');
+                $files = $request->file('attachment');
+                // Support both single file and array (defensive)
+                $files = is_array($files) ? $files : [$files];
+
+                foreach ($files as $file) {
+                    if (! $file || ! $file->isValid()) {
+                        continue;
+                    }
+                    $path = $file->store('tickets/attachments', 'public');
+                    $attachments[] = [
+                        'file' => $file,
+                        'path' => $path,
+                    ];
+                }
             }
 
             // 3. Create ticket
@@ -60,12 +72,12 @@ class HelpdeskService
 
             $ticket = $this->ticketRepo->create($ticketData);
 
-            // 4. Create attachment record if file uploaded
-            if ($attachmentPath && $request->hasFile('attachment')) {
-                $file = $request->file('attachment');
+            // 4. Create attachment records if files uploaded
+            foreach ($attachments as $attachment) {
+                $file = $attachment['file'];
                 $ticket->attachments()->create([
                     'file_name' => $file->getClientOriginalName(),
-                    'file_path' => $attachmentPath,
+                    'file_path' => $attachment['path'],
                     'file_size' => $file->getSize(),
                     'mime_type' => $file->getMimeType(),
                     'uploaded_by' => null,
@@ -105,10 +117,15 @@ class HelpdeskService
                 new TicketCreatedMail($ticket, $reporter, $trackingUrl)
             );
 
-            // Notify admin & manager
-            $adminsAndManagers = User::whereHas('roles', function ($q) {
-                $q->whereIn('slug', ['admin', 'manager']);
-            })->get();
+            // Notify admin & manager (active users with a real email only)
+            $adminsAndManagers = User::query()
+                ->where('is_active', true)
+                ->whereNotNull('email')
+                ->where('email', '!=', '')
+                ->whereHas('roles', function ($q) {
+                    $q->whereIn('slug', ['admin', 'manager']);
+                })
+                ->get();
 
             if ($adminsAndManagers->isNotEmpty()) {
                 Notification::send($adminsAndManagers, new NewTicketNotification($ticket, $reporter));
