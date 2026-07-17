@@ -4,6 +4,7 @@ use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssetFileController;
 use App\Http\Controllers\AssetMaintenanceController;
 use App\Http\Controllers\AssetModelController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Documentation\DocumentationCategoryController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\LicenseController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MaintenanceScheduleController;
 use App\Http\Controllers\ManufacturerController;
+use App\Http\Controllers\PriorityController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SoftwareController;
@@ -166,6 +168,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/{category}', [DocumentationCategoryController::class, 'update'])->name('update');
             Route::delete('/{category}', [DocumentationCategoryController::class, 'destroy'])->name('destroy');
         });
+
+        // Ticket Priorities (admin only)
+        Route::resource('priorities', PriorityController::class)->except('show');
+
+        // Ticket Categories (admin only)
+        Route::resource('categories', CategoryController::class)->except('show');
     });
 
     // Documentation Tags (admin + manager)

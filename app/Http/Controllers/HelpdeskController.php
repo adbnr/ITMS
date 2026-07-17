@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePublicTicketRequest;
 use App\Models\Category;
+use App\Models\Priority;
 use App\Models\Ticket;
 use App\Services\HelpdeskService;
 use Illuminate\Http\Request;
@@ -43,8 +44,8 @@ class HelpdeskController extends Controller
      */
     public function create()
     {
-        $categories = Category::ticketCategories()->get();
-        $priorities = ['Low', 'Medium', 'High', 'Critical'];
+        $categories = Category::ticketCategories()->active()->get();
+        $priorities = Priority::active()->ordered()->get();
 
         return view('helpdesk.create', compact('categories', 'priorities'));
     }

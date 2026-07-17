@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Priority;
 
 class StorePublicTicketRequest extends FormRequest
 {
@@ -13,10 +14,12 @@ class StorePublicTicketRequest extends FormRequest
 
     public function rules(): array
     {
+        $activePriorityNames = Priority::active()->pluck('name')->toArray();
+
         return [
             // Reporter data
             'full_name' => 'required|string|max:255',
-            'nik' => 'required|string|max:50',
+            'department' => 'required|string|max:100',
             'whatsapp' => 'required|string|max:20|regex:/^[0-9+\-\s]+$/',
             'email' => 'required|email|max:255',
 
@@ -24,10 +27,11 @@ class StorePublicTicketRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'required|string|max:5000',
             'category_id' => 'required|exists:categories,id',
-            'priority' => 'required|in:Low,Medium,High,Critical',
+            'priority' => 'required|in:' . implode(',', $activePriorityNames),
 
-            // Attachment (optional)
-            'attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx',
+            // Attachment (optional, multiple - max 5 files)
+            'attachment' => 'nullable|array|max:5',
+            'attachment.*' => 'file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx',
         ];
     }
 
@@ -35,7 +39,7 @@ class StorePublicTicketRequest extends FormRequest
     {
         return [
             'full_name.required' => 'Nama lengkap wajib diisi.',
-            'nik.required' => 'NIK (Nomor Induk Karyawan) wajib diisi.',
+            'department.required' => 'Departemen wajib diisi.',
             'whatsapp.required' => 'Nomor WhatsApp wajib diisi.',
             'whatsapp.regex' => 'Format nomor WhatsApp tidak valid.',
             'email.required' => 'Email wajib diisi.',
@@ -45,8 +49,9 @@ class StorePublicTicketRequest extends FormRequest
             'category_id.required' => 'Kategori wajib dipilih.',
             'category_id.exists' => 'Kategori tidak valid.',
             'priority.required' => 'Prioritas wajib dipilih.',
-            'attachment.max' => 'Ukuran file maksimal 5MB.',
-            'attachment.mimes' => 'File harus bertipe: jpg, png, pdf, doc, docx.',
+            'attachment.max' => 'Maksimal 5 lampiran.',
+            'attachment.*.max' => 'Ukuran file maksimal 5MB.',
+            'attachment.*.mimes' => 'File harus bertipe: jpg, png, pdf, doc, docx.',
         ];
     }
 }

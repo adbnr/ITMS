@@ -59,7 +59,7 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket)
     {
-        $ticket->load(['creator', 'assignee', 'closedByUser', 'category', 'comments.user', 'attachments', 'reporter', 'statusLogs.changedByUser']);
+$ticket->load(['creator', 'assignee', 'closedByUser', 'category', 'comments.user', 'comments.attachments', 'attachments', 'reporter', 'statusLogs.changedByUser']);
         return view('tickets.show', compact('ticket'));
     }
 
