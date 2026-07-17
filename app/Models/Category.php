@@ -15,7 +15,15 @@ class Category extends Model
         'icon',
         'type',
         'description',
+        'is_active',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function tickets(): HasMany
     {
@@ -37,5 +45,10 @@ class Category extends Model
     public function scopeAssetCategories($query)
     {
         return $query->where('type', 'asset');
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
     }
 }

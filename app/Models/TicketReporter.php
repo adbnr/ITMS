@@ -14,7 +14,7 @@ class TicketReporter extends Model
     protected $fillable = [
         'uuid',
         'full_name',
-        'nik',
+        'department',
         'whatsapp',
         'email',
     ];
@@ -27,7 +27,7 @@ class TicketReporter extends Model
 
         static::creating(function (TicketReporter $reporter) {
             if (empty($reporter->uuid)) {
-                $reporter->uuid = (string)Str::uuid();
+                $reporter->uuid = (string) Str::uuid();
             }
         });
     }
@@ -36,22 +36,22 @@ class TicketReporter extends Model
 
     public function tickets(): HasMany
     {
-        return $this->hasMany(Ticket::class , 'reporter_id');
+        return $this->hasMany(Ticket::class, 'reporter_id');
     }
 
     // ─── Helpers ───────────────────────────────────────
 
     /**
-     * Find or create a reporter by NIK and email combination.
+     * Find or create a reporter by department and email combination.
      */
-    public static function findOrCreateByNik(array $data): self
+    public static function findOrCreateByDepartment(array $data): self
     {
         return static::firstOrCreate(
-        ['nik' => $data['nik'], 'email' => $data['email']],
-        [
-            'full_name' => $data['full_name'],
-            'whatsapp' => $data['whatsapp'],
-        ]
+            ['department' => $data['department'], 'email' => $data['email']],
+            [
+                'full_name' => $data['full_name'],
+                'whatsapp' => $data['whatsapp'],
+            ]
         );
     }
 }
