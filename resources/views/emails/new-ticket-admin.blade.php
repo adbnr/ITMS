@@ -105,7 +105,7 @@
                                                     <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                                                         <tr>
                                                             <td width="130" style="font-size:12px; font-weight:600; font-family:'Inter','Segoe UI',Tahoma,Geneva,Verdana,sans-serif; color:#9ca3af; text-transform:uppercase; letter-spacing:0.3px;">Pelapor</td>
-                                                            <td style="font-size:13px; font-family:'Inter','Segoe UI',Tahoma,Geneva,Verdana,sans-serif; color:#4b5563;">{{ $reporter->full_name }} ({{ $reporter->email }})</td>
+                                                            <td style="font-size:13px; font-family:'Inter','Segoe UI',Tahoma,Geneva,Verdana,sans-serif; color:#4b5563;">{{ $reporterName }} ({{ $reporterEmail }})</td>
                                                         </tr>
                                                     </table>
                                                 </td>
