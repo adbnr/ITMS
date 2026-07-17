@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('full_name');
-            $table->string('nik', 50)->index();
+            $table->string('department', 100)->index();
             $table->string('whatsapp', 20);
             $table->string('email')->index();
             $table->timestamps();
