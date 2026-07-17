@@ -50,6 +50,17 @@
                 </div>
             </div>
 
+            {{-- Ticket Attachments --}}
+            @if($ticket->attachments->isNotEmpty())
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title">Lampiran ({{ $ticket->attachments->count() }})</div></div>
+                <div class="panel-body">
+                    @include('tickets.partials.attachments', ['attachments' => $ticket->attachments])
+                </div>
+            </div>
+            @endif
+
+
             {{-- Comments --}}
             <div class="panel">
                 <div class="panel-header">
@@ -64,6 +75,11 @@
                                 <span>{{ $comment->created_at->diffForHumans() }} @if($comment->is_internal) <span style="color: #d97706;">(Internal)</span> @endif</span>
                             </div>
                             <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.5;">{{ $comment->body }}</p>
+                            @if($comment->attachments->isNotEmpty())
+                                <div style="margin-top: 10px;">
+                                    @include('tickets.partials.attachments', ['attachments' => $comment->attachments])
+                                </div>
+                            @endif
                         </div>
                         @endforeach
                     </div>
@@ -120,8 +136,8 @@
                                     <span style="color: var(--text-primary); font-weight: 600;">{{ $ticket->reporter->full_name ?? '-' }}</span>
                                 </div>
                                 <div style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px;">
-                                    <span style="color: var(--text-muted); min-width: 64px;">NIK</span>
-                                    <span style="color: var(--text-primary); font-family: monospace;">{{ $ticket->reporter->nik ?? '-' }}</span>
+                                    <span style="color: var(--text-muted); min-width: 64px;">Departemen</span>
+                                    <span style="color: var(--text-primary);">{{ $ticket->reporter->department ?? '-' }}</span>
                                 </div>
                                 <div style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px;">
                                     <span style="color: var(--text-muted); min-width: 64px;">Email</span>
