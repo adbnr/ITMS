@@ -184,6 +184,21 @@
                         </svg>
                         Users
                     </a>
+
+                    {{-- Prioritas & Kategori --}}
+                    <a href="{{ route('priorities.index') }}" class="sidebar-link {{ request()->routeIs('priorities.*') ? 'active' : '' }}">
+                        <svg class="sidebar-link-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5A2.25 2.25 0 0 0 0 5.25v11.25A2.25 2.25 0 0 0 2.25 19h11.25A2.25 2.25 0 0 0 16.5 16.75V14.25m0-11.25h11.25A2.25 2.25 0 0 1 21 5.25v11.25A2.25 2.25 0 0 1 18.75 19H7.875a1.125 1.125 0 0 0-1.125 1.125v1.5a3.375 3.375 0 0 0 3.375 3.375h9.75a3.375 3.375 0 0 0 3.375-3.375V5.25A3.375 3.375 0 0 0 19.875 2H6.75A3.375 3.375 0 0 0 3.375 5.25Z" />
+                        </svg>
+                        Prioritas Tiket
+                    </a>
+                    <a href="{{ route('categories.index') }}" class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                        <svg class="sidebar-link-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75 11.25 6l7.5-4.5M9 3.75v16.5M11.25 6l-7.5 4.5m7.5-4.5l7.5 4.5" />
+                        </svg>
+                        Kategori Tiket
+                    </a>
+
                     <a href="{{ route('guide.index') }}" class="sidebar-link {{ request()->routeIs('guide.*') ? 'active' : '' }}">
                         <svg class="sidebar-link-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
