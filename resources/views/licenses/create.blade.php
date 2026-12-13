@@ -1,18 +1,41 @@
 <x-app-layout>
-    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px;">Create License</h1>
-    <div class="panel"><div class="panel-body" style="padding: 24px;">
-        <form method="POST" action="{{ route('licenses.store') }}">@csrf
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 600px;">
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Software *</label><select name="software_id" required style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px;">@foreach($software as $s)<option value="{{ $s->id }}" {{ old('software_id') == $s->id ? 'selected' : '' }}>{{ $s->software_name }}</option>@endforeach</select></div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Seats *</label><input type="number" name="seats" value="{{ old('seats', 1) }}" min="1" required style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px;"></div>
-                <div style="grid-column: span 2;"><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">License Key *</label><input type="text" name="license_key" value="{{ old('license_key') }}" required style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; font-family: monospace;"></div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Expiration Date</label><input type="date" name="expiration_date" value="{{ old('expiration_date') }}" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px;"></div>
-                <div style="grid-column: span 2;"><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Notes</label><textarea name="notes" rows="2" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; resize: vertical;">{{ old('notes') }}</textarea></div>
-            </div>
-            <div style="display: flex; gap: 12px; margin-top: 20px;">
-                <button type="submit" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer;">Create</button>
-                <a href="{{ route('licenses.index') }}" style="padding: 10px 24px; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none; color: var(--text-secondary); font-size: 14px;">Cancel</a>
-            </div>
-        </form>
-    </div></div>
+    <div class="max-w-2xl">
+        <div class="mb-4">
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Tambah Lisensi Baru</h1>
+            <p class="text-xs text-slate-500">Catat kunci lisensi dan jumlah kursi untuk perangkat lunak terdaftar.</p>
+        </div>
+        <div class="panel">
+            <form method="POST" action="{{ route('licenses.store') }}" class="divide-y divide-slate-200">
+                @csrf
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Perangkat Lunak <span class="text-rose-600">*</span></label>
+                        <select name="software_id" required class="select-itms w-full">
+                            @foreach($software as $s)<option value="{{ $s->id }}" {{ old('software_id') == $s->id ? 'selected' : '' }}>{{ $s->software_name }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Jumlah Kuota (Seats) <span class="text-rose-600">*</span></label>
+                        <input type="number" name="seats" value="{{ old('seats', 1) }}" min="1" required class="input-itms w-full font-mono">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Kunci Lisensi <span class="text-rose-600">*</span></label>
+                        <input type="text" name="license_key" value="{{ old('license_key') }}" required class="input-itms w-full font-mono">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Tanggal Kedaluwarsa</label>
+                        <input type="date" name="expiration_date" value="{{ old('expiration_date') }}" class="input-itms w-full font-mono">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Catatan</label>
+                        <textarea name="notes" rows="2" class="textarea-itms w-full">{{ old('notes') }}</textarea>
+                    </div>
+                </div>
+                <div class="px-5 py-3 bg-slate-50 flex items-center justify-end gap-2">
+                    <a href="{{ route('licenses.index') }}" class="btn-itms btn-itms-secondary">Batal</a>
+                    <button type="submit" class="btn-itms btn-itms-primary">Simpan Lisensi</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </x-app-layout>

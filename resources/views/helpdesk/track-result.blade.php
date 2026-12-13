@@ -1,318 +1,186 @@
 @extends('layouts.helpdesk')
 
-@section('title', 'Status Tiket — IT Helpdesk')
-
-@section('styles')
-<style>
-    .result-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 28px;
-        flex-wrap: wrap;
-        gap: 16px;
-    }
-    .result-header h1 {
-        font-size: 22px;
-        font-weight: 800;
-        color: var(--gray-800);
-    }
-    .ticket-number-big {
-        font-size: 14px;
-        font-weight: 700;
-        padding: 8px 16px;
-        border-radius: 8px;
-        background: var(--primary);
-        color: var(--white);
-        letter-spacing: 0.5px;
-    }
-    .detail-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-        margin-bottom: 28px;
-    }
-    .detail-card {
-        background: var(--white);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: 24px;
-    }
-    .detail-card h3 {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--gray-800);
-        margin-bottom: 16px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid var(--gray-100);
-    }
-    .detail-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 8px 0;
-        border-bottom: 1px solid var(--gray-50);
-        font-size: 14px;
-    }
-    .detail-row:last-child { border: none; }
-    .detail-label { color: var(--gray-500); }
-    .detail-value { font-weight: 600; color: var(--gray-800); text-align: right; }
-    .description-box {
-        background: var(--gray-50);
-        border-radius: 8px;
-        padding: 16px;
-        font-size: 14px;
-        color: var(--gray-700);
-        line-height: 1.7;
-        margin-top: 12px;
-        white-space: pre-wrap;
-    }
-
-    /* Timeline */
-    .timeline-card {
-        background: var(--white);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: 24px;
-    }
-    .timeline-card h3 {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--gray-800);
-        margin-bottom: 16px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid var(--gray-100);
-    }
-    .timeline-item {
-        display: flex;
-        gap: 14px;
-        padding: 12px 0;
-        border-bottom: 1px solid var(--gray-50);
-    }
-    .timeline-item:last-child { border: none; }
-    .timeline-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--primary-lighter);
-        margin-top: 5px;
-        flex-shrink: 0;
-    }
-    .timeline-content p { font-size: 14px; color: var(--gray-700); }
-    .timeline-date { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
-
-    /* Status progress */
-    .status-progress {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 28px;
-        position: relative;
-    }
-    .status-progress::before {
-        content: '';
-        position: absolute;
-        top: 20px;
-        left: 15%;
-        right: 15%;
-        height: 3px;
-        background: var(--gray-200);
-    }
-    .status-step {
-        text-align: center;
-        position: relative;
-        z-index: 1;
-        flex: 1;
-    }
-    .status-step .dot {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--gray-200);
-        color: var(--gray-400);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 8px;
-        font-size: 16px;
-        transition: all 0.3s;
-    }
-    .status-step.active .dot {
-        background: linear-gradient(135deg, var(--primary), var(--primary-lighter));
-        color: var(--white);
-        box-shadow: 0 3px 12px rgba(30,58,95,0.3);
-    }
-    .status-step.done .dot {
-        background: var(--green);
-        color: var(--white);
-    }
-    .status-step .label {
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--gray-400);
-    }
-    .status-step.active .label,
-    .status-step.done .label { color: var(--gray-700); }
-
-    @media (max-width: 768px) {
-        .detail-grid { grid-template-columns: 1fr; }
-    }
-</style>
-@endsection
+@section('title', 'Status Tiket — ITMS Helpdesk')
 
 @section('content')
-<div class="result-header animate-in">
-    <h1><i class="fas fa-ticket-alt" style="color:var(--primary-lighter)"></i> Status Tiket Anda</h1>
-    <div class="ticket-number-big">{{ $ticket->ticket_number }}</div>
-</div>
-
-{{-- Status Progress Bar --}}
 @php
     $statuses = ['Open', 'In Progress', 'On Hold', 'Resolved', 'Closed'];
     $currentIdx = array_search($ticket->status, $statuses);
+
+    $badgeClass = match($ticket->status) {
+        'Open' => 'badge-open',
+        'In Progress' => 'badge-progress',
+        'On Hold' => 'badge-on-hold',
+        'Resolved' => 'badge-resolved',
+        'Closed' => 'badge-closed',
+        default => 'badge-open',
+    };
 @endphp
-<div class="status-progress animate-in" style="animation-delay:0.1s">
-    @foreach($statuses as $idx => $st)
-        <div class="status-step {{ $idx < $currentIdx ? 'done' : ($idx == $currentIdx ? 'active' : '') }}">
-            <div class="dot">
-                @if($idx < $currentIdx)
-                    <i class="fas fa-check"></i>
-                @elseif($idx == $currentIdx)
-                    @if($st === 'On Hold')
-                        <i class="fas fa-pause" style="font-size:12px"></i>
-                    @else
-                        <i class="fas fa-circle" style="font-size:10px"></i>
-                    @endif
-                @else
-                    <i class="fas fa-circle" style="font-size:8px"></i>
-                @endif
-            </div>
-            <div class="label">{{ $st }}</div>
-        </div>
-    @endforeach
-</div>
 
-{{-- Detail --}}
-<div class="detail-grid animate-in" style="animation-delay:0.15s">
-    <div class="detail-card">
-        <h3><i class="fas fa-info-circle" style="color:var(--primary-lighter)"></i> Informasi Tiket</h3>
-        <div class="detail-row">
-            <span class="detail-label">Judul</span>
-            <span class="detail-value">{{ $ticket->title }}</span>
+<div>
+    {{-- Header & Breadcrumb --}}
+    <div class="pb-4 mb-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-1" aria-label="Breadcrumb">
+                <a href="{{ route('helpdesk.index') }}" class="hover:text-slate-900 no-underline">Beranda</a>
+                <span class="text-slate-300">/</span>
+                <a href="{{ route('helpdesk.track') }}" class="hover:text-slate-900 no-underline">Lacak Tiket</a>
+                <span class="text-slate-300">/</span>
+                <span class="font-mono text-slate-900 font-medium">{{ $ticket->ticket_number }}</span>
+            </nav>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">{{ $ticket->title }}</h1>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Kategori</span>
-            <span class="detail-value">{{ $ticket->category->name ?? '-' }}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Prioritas</span>
-            <span class="detail-value">
-                <span class="badge badge-{{ strtolower($ticket->priority) }}">{{ $ticket->priority }}</span>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded border border-slate-200 bg-white font-mono text-xs font-semibold text-slate-900">
+                {{ $ticket->ticket_number }}
             </span>
+            <span class="badge {{ $badgeClass }}">{{ $ticket->status }}</span>
         </div>
-        <div class="detail-row">
-            <span class="detail-label">Status</span>
-            <span class="detail-value">
+    </div>
+
+    {{-- Progress Stepper Presisi --}}
+    <div class="bg-white border border-slate-200 rounded-lg p-4 mb-5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">Tahapan Penanganan</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            @foreach($statuses as $idx => $st)
                 @php
-                    $badgeClass = match($ticket->status) {
-                        'Open' => 'badge-open',
-                        'In Progress' => 'badge-progress',
-                        'On Hold' => 'badge-on-hold',
-                        'Resolved' => 'badge-resolved',
-                        'Closed' => 'badge-closed',
-                        default => 'badge-open',
-                    };
+                    $isDone = $currentIdx !== false && $idx < $currentIdx;
+                    $isActive = $currentIdx !== false && $idx === $currentIdx;
                 @endphp
-                <span class="badge {{ $badgeClass }}">{{ $ticket->status }}</span>
-            </span>
+                <div class="px-3 py-2 rounded border text-xs flex items-center gap-2 {{ $isActive ? 'bg-slate-900 border-slate-900 text-white font-semibold' : ($isDone ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-medium' : 'bg-slate-50 border-slate-200 text-slate-400') }}">
+                    <span class="font-mono text-[11px] tabular-nums">{{ $idx + 1 }}.</span>
+                    <span>{{ $st }}</span>
+                </div>
+            @endforeach
         </div>
-        <div class="detail-row">
-            <span class="detail-label">SLA Deadline</span>
-            <span class="detail-value" style="{{ $ticket->isOverdue() ? 'color:var(--red)' : '' }}">
-                @if($ticket->total_hold_minutes > 0)
-                    {{ $ticket->getEffectiveSlaDeadline()->format('d M Y, H:i') }}
-                    <span style="font-size:10px; color:#9a3412; font-weight:400;">(adjusted)</span>
-                @else
-                    {{ $ticket->sla_deadline?->format('d M Y, H:i') ?? '-' }}
-                @endif
-                @if($ticket->isOverdue()) <i class="fas fa-exclamation-triangle"></i> @endif
-            </span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Ditangani Oleh</span>
-            <span class="detail-value">{{ $ticket->assignee->name ?? 'Belum ditugaskan' }}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Tanggal Lapor</span>
-            <span class="detail-value">{{ $ticket->created_at->format('d M Y, H:i') }}</span>
-        </div>
+    </div>
 
-        {{-- On Hold Info --}}
-        @if($ticket->isOnHold())
-        <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:12px; margin-top:10px;">
-            <div style="font-size:11px; font-weight:700; color:#9a3412; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">⏸ Tiket Sedang Ditunda</div>
-            <div style="font-size:13px; font-weight:700; color:#9a3412;">{{ $ticket->getHoldReasonLabel() }}</div>
-            @if($ticket->on_hold_note)
-            <div style="font-size:12px; color:#78350f; margin-top:4px; line-height:1.5;">{{ $ticket->on_hold_note }}</div>
+    {{-- Grid Informasi Tiket & Deskripsi --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/80">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Metadata Tiket</h2>
+            </div>
+            <div class="divide-y divide-slate-100 text-xs">
+                <div class="px-4 py-2.5 flex justify-between gap-3">
+                    <span class="text-slate-500">Kategori</span>
+                    <span class="font-medium text-slate-900 text-right">{{ $ticket->category->name ?? '-' }}</span>
+                </div>
+                <div class="px-4 py-2.5 flex justify-between gap-3 items-center">
+                    <span class="text-slate-500">Prioritas</span>
+                    <span class="badge badge-{{ strtolower($ticket->priority) }}">{{ $ticket->priority }}</span>
+                </div>
+                <div class="px-4 py-2.5 flex justify-between gap-3 items-center">
+                    <span class="text-slate-500">Status Saat Ini</span>
+                    <span class="badge {{ $badgeClass }}">{{ $ticket->status }}</span>
+                </div>
+                <div class="px-4 py-2.5 flex justify-between gap-3">
+                    <span class="text-slate-500">Batas SLA</span>
+                    <span class="font-mono tabular-nums text-right {{ $ticket->isOverdue() ? 'text-rose-700 font-semibold' : 'text-slate-900 font-medium' }}">
+                        @if($ticket->total_hold_minutes > 0)
+                            {{ $ticket->getEffectiveSlaDeadline()->format('d M Y, H:i') }}
+                            <span class="text-[10px] text-amber-700 font-sans">(disesuaikan)</span>
+                        @else
+                            {{ $ticket->sla_deadline?->format('d M Y, H:i') ?? '-' }}
+                        @endif
+                    </span>
+                </div>
+                <div class="px-4 py-2.5 flex justify-between gap-3">
+                    <span class="text-slate-500">Ditangani Oleh</span>
+                    <span class="font-medium text-slate-900 text-right">{{ $ticket->assignee->name ?? 'Belum ditugaskan' }}</span>
+                </div>
+                <div class="px-4 py-2.5 flex justify-between gap-3">
+                    <span class="text-slate-500">Waktu Pelaporan</span>
+                    <span class="font-mono tabular-nums text-slate-700 text-right">{{ $ticket->created_at->format('d M Y, H:i') }}</span>
+                </div>
+            </div>
+
+            @if($ticket->isOnHold())
+                <div class="m-4 p-3 rounded border border-amber-200 bg-amber-50">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Tiket Sedang Ditunda (On Hold)</div>
+                    <div class="text-xs font-semibold text-amber-900 mt-1">{{ $ticket->getHoldReasonLabel() }}</div>
+                    @if($ticket->on_hold_note)
+                        <div class="text-xs text-amber-800 mt-1 leading-relaxed">{{ $ticket->on_hold_note }}</div>
+                    @endif
+                    <div class="text-[11px] font-mono text-amber-700 mt-1.5 tabular-nums">Sejak {{ $ticket->on_hold_at?->format('d M Y, H:i') ?? '-' }}</div>
+                </div>
             @endif
-            <div style="font-size:11px; color:#b45309; margin-top:6px;">Sejak {{ $ticket->on_hold_at?->format('d M Y, H:i') ?? '-' }}</div>
         </div>
+
+        <div class="lg:col-span-7 space-y-5">
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/80">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Deskripsi Kendala</h2>
+                </div>
+                <div class="p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{{ $ticket->description }}</div>
+            </div>
+
+            @if($ticket->resolution_note)
+                <div class="bg-emerald-50 border border-emerald-200 rounded-lg overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-emerald-200">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Catatan Penyelesaian</h2>
+                    </div>
+                    <div class="p-4 text-sm text-emerald-900 leading-relaxed whitespace-pre-wrap">{{ $ticket->resolution_note }}</div>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    {{-- Komentar Publik & Riwayat Status --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+        @if($ticket->comments->isNotEmpty())
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/80">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Pembaruan Teknisi</h2>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    @foreach($ticket->comments as $comment)
+                        <div class="p-4">
+                            <p class="text-sm text-slate-800 leading-relaxed">{{ $comment->body ?? $comment->content }}</p>
+                            <div class="text-[11px] font-mono text-slate-400 mt-1.5">{{ $comment->created_at->diffForHumans() }}</div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if($ticket->statusLogs->isNotEmpty())
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/80">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Riwayat Perubahan Status</h2>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    @foreach($ticket->statusLogs as $log)
+                        <div class="p-4">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <div>
+                                    @if($log->old_status)
+                                        <span class="text-slate-400">{{ $log->old_status }}</span>
+                                        <span class="text-slate-300 mx-1">→</span>
+                                    @endif
+                                    <span class="font-semibold text-slate-900">{{ $log->new_status }}</span>
+                                    @if($log->on_hold_reason)
+                                        <span class="text-amber-700">· {{ $log->hold_reason_label }}</span>
+                                    @endif
+                                </div>
+                                <span class="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">{{ $log->changed_at->format('d M Y, H:i') }}</span>
+                            </div>
+                            @if($log->note)
+                                <p class="text-xs text-slate-600 mt-1">{{ $log->note }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
         @endif
     </div>
 
-    <div class="detail-card">
-        <h3><i class="fas fa-align-left" style="color:var(--primary-lighter)"></i> Deskripsi Kendala</h3>
-        <div class="description-box">{{ $ticket->description }}</div>
-
-        @if($ticket->resolution_note)
-            <h3 style="margin-top:20px"><i class="fas fa-check-circle" style="color:var(--green)"></i> Catatan Penyelesaian</h3>
-            <div class="description-box" style="background:#d1fae5; border: 1px solid #a7f3d0;">{{ $ticket->resolution_note }}</div>
-        @endif
+    <div>
+        <a href="{{ route('helpdesk.index') }}"
+           class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-white border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 no-underline">
+            ← Kembali ke Beranda
+        </a>
     </div>
-</div>
-
-{{-- Comments (public only) --}}
-@if($ticket->comments->isNotEmpty())
-<div class="timeline-card animate-in" style="animation-delay:0.2s">
-    <h3><i class="fas fa-comments" style="color:var(--primary-lighter)"></i> Update Terbaru</h3>
-    @foreach($ticket->comments as $comment)
-        <div class="timeline-item">
-            <div class="timeline-dot"></div>
-            <div class="timeline-content">
-                <p>{{ $comment->content }}</p>
-                <div class="timeline-date">{{ $comment->created_at->diffForHumans() }}</div>
-            </div>
-        </div>
-    @endforeach
-</div>
-@endif
-
-{{-- Status History Timeline --}}
-@if($ticket->statusLogs->isNotEmpty())
-<div class="timeline-card animate-in" style="animation-delay:0.25s; margin-top: 20px;">
-    <h3><i class="fas fa-history" style="color:var(--primary-lighter)"></i> Riwayat Status</h3>
-    @foreach($ticket->statusLogs as $log)
-        <div class="timeline-item">
-            <div class="timeline-dot" style="background: {{ $log->new_status === 'On Hold' ? '#f59e0b' : ($log->new_status === 'Resolved' ? '#10b981' : 'var(--primary-lighter)') }};"></div>
-            <div class="timeline-content">
-                <p>
-                    @if($log->old_status)
-                        <span style="color:var(--gray-400); font-size:12px;">{{ $log->old_status }}</span> →
-                    @endif
-                    <strong>{{ $log->new_status }}</strong>
-                    @if($log->on_hold_reason)
-                        <span style="color:#9a3412; font-size:12px;">— {{ $log->hold_reason_label }}</span>
-                    @endif
-                </p>
-                @if($log->note)
-                    <p style="font-size:12px; color:var(--gray-500); margin-top:2px;">{{ $log->note }}</p>
-                @endif
-                <div class="timeline-date">{{ $log->changed_at->format('d M Y, H:i') }}</div>
-            </div>
-        </div>
-    @endforeach
-</div>
-@endif
-
-<div style="text-align:center; margin-top:28px;" class="animate-in" style="animation-delay:0.3s">
-    <a href="{{ route('helpdesk.index') }}" class="btn btn-secondary"><i class="fas fa-home"></i> Kembali ke Beranda</a>
 </div>
 @endsection

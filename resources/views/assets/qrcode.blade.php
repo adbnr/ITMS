@@ -1,18 +1,20 @@
 <x-app-layout>
-    <div style="max-width: 600px; margin: 0 auto; text-align: center;">
-        <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Asset QR Code</h1>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">{{ $asset->asset_tag ?? $asset->asset_code }} — {{ $asset->name }}</p>
-
-        <div class="panel" style="padding: 40px; display: inline-block;">
-            <div style="margin-bottom: 20px;">{!! $qrCode !!}</div>
-            <div style="font-family: monospace; font-size: 18px; font-weight: 700; color: var(--text-primary);">{{ $asset->asset_tag ?? $asset->asset_code }}</div>
-            <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">{{ $asset->name }}</div>
-            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">{{ $asset->display_model }}</div>
+    <div class="max-w-md mx-auto text-center py-4">
+        <div class="mb-4">
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Kode QR Aset</h1>
+            <p class="text-xs text-slate-500 mt-0.5"><span class="font-mono text-slate-700">{{ $asset->asset_tag ?? $asset->asset_code }}</span> — {{ $asset->name }}</p>
         </div>
 
-        <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center;">
-            <button onclick="window.print()" style="background: var(--primary); color: white; padding: 10px 24px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer;">Print</button>
-            <a href="{{ route('assets.show', $asset) }}" style="padding: 10px 24px; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none; color: var(--text-secondary); font-size: 14px;">Back to Asset</a>
+        <div class="panel p-8 inline-block">
+            <div class="mb-4 flex justify-center">{!! $qrCode !!}</div>
+            <div class="font-mono text-base font-bold text-slate-900">{{ $asset->asset_tag ?? $asset->asset_code }}</div>
+            <div class="text-sm font-medium text-slate-700 mt-1">{{ $asset->name }}</div>
+            <div class="text-xs text-slate-500 mt-0.5">{{ $asset->display_model }}</div>
+        </div>
+
+        <div class="mt-5 flex items-center justify-center gap-2">
+            <button type="button" onclick="window.print()" class="btn-itms btn-itms-primary">Cetak Label</button>
+            <a href="{{ route('assets.show', $asset) }}" class="btn-itms btn-itms-secondary">Kembali ke Detail</a>
         </div>
     </div>
 </x-app-layout>

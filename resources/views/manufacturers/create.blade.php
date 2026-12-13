@@ -1,17 +1,36 @@
 <x-app-layout>
-    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px;">Create Manufacturer</h1>
-    <div class="panel"><div class="panel-body" style="padding: 24px;">
-        <form method="POST" action="{{ route('manufacturers.store') }}">@csrf
-            <div style="display: grid; gap: 16px; max-width: 600px;">
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Name *</label><input type="text" name="name" value="{{ old('name') }}" required style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;">@error('name')<span style="color:#ef4444;font-size:12px;">{{ $message }}</span>@enderror</div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Website</label><input type="url" name="website" value="{{ old('website') }}" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;"></div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Support Email</label><input type="email" name="support_email" value="{{ old('support_email') }}" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;"></div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Notes</label><textarea name="notes" rows="3" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none; resize: vertical;">{{ old('notes') }}</textarea></div>
-            </div>
-            <div style="display: flex; gap: 12px; margin-top: 20px;">
-                <button type="submit" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer;">Create</button>
-                <a href="{{ route('manufacturers.index') }}" style="padding: 10px 24px; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none; color: var(--text-secondary); font-size: 14px;">Cancel</a>
-            </div>
-        </form>
-    </div></div>
+    <div class="max-w-2xl">
+        <div class="mb-4">
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Tambah Pabrikan</h1>
+            <p class="text-xs text-slate-500">Daftarkan produsen perangkat keras baru ke dalam katalog.</p>
+        </div>
+        <div class="panel">
+            <form method="POST" action="{{ route('manufacturers.store') }}" class="divide-y divide-slate-200">
+                @csrf
+                <div class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Nama Pabrikan <span class="text-rose-600">*</span></label>
+                        <input type="text" name="name" value="{{ old('name') }}" required class="input-itms w-full">
+                        @error('name')<span class="text-xs text-rose-600 mt-1 block">{{ $message }}</span>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Situs Web</label>
+                        <input type="url" name="website" value="{{ old('website') }}" class="input-itms w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Email Dukungan</label>
+                        <input type="email" name="support_email" value="{{ old('support_email') }}" class="input-itms w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Catatan</label>
+                        <textarea name="notes" rows="3" class="textarea-itms w-full">{{ old('notes') }}</textarea>
+                    </div>
+                </div>
+                <div class="px-5 py-3 bg-slate-50 flex items-center justify-end gap-2">
+                    <a href="{{ route('manufacturers.index') }}" class="btn-itms btn-itms-secondary">Batal</a>
+                    <button type="submit" class="btn-itms btn-itms-primary">Simpan Pabrikan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </x-app-layout>

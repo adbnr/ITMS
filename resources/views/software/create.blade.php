@@ -1,17 +1,35 @@
 <x-app-layout>
-    <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px;">Create Software</h1>
-    <div class="panel"><div class="panel-body" style="padding: 24px;">
-        <form method="POST" action="{{ route('software.store') }}">@csrf
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 600px;">
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Software Name *</label><input type="text" name="software_name" value="{{ old('software_name') }}" required style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;"></div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Vendor</label><input type="text" name="vendor" value="{{ old('vendor') }}" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;"></div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Version</label><input type="text" name="version" value="{{ old('version') }}" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;"></div>
-                <div><label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Category</label><input type="text" name="category" value="{{ old('category') }}" placeholder="e.g. Productivity, Security" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;"></div>
-            </div>
-            <div style="display: flex; gap: 12px; margin-top: 20px;">
-                <button type="submit" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer;">Create</button>
-                <a href="{{ route('software.index') }}" style="padding: 10px 24px; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none; color: var(--text-secondary); font-size: 14px;">Cancel</a>
-            </div>
-        </form>
-    </div></div>
+    <div class="max-w-2xl">
+        <div class="mb-4">
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Tambah Perangkat Lunak</h1>
+            <p class="text-xs text-slate-500">Daftarkan aplikasi baru untuk pengelolaan lisensi dan kepatuhan.</p>
+        </div>
+        <div class="panel">
+            <form method="POST" action="{{ route('software.store') }}" class="divide-y divide-slate-200">
+                @csrf
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Nama Perangkat Lunak <span class="text-rose-600">*</span></label>
+                        <input type="text" name="software_name" value="{{ old('software_name') }}" required class="input-itms w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Vendor</label>
+                        <input type="text" name="vendor" value="{{ old('vendor') }}" class="input-itms w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Versi</label>
+                        <input type="text" name="version" value="{{ old('version') }}" class="input-itms w-full font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Kategori</label>
+                        <input type="text" name="category" value="{{ old('category') }}" placeholder="Misal: Produktivitas, Keamanan" class="input-itms w-full">
+                    </div>
+                </div>
+                <div class="px-5 py-3 bg-slate-50 flex items-center justify-end gap-2">
+                    <a href="{{ route('software.index') }}" class="btn-itms btn-itms-secondary">Batal</a>
+                    <button type="submit" class="btn-itms btn-itms-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </x-app-layout>

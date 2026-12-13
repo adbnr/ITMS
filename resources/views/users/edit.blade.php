@@ -1,30 +1,65 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit User: {{ $user->name }}</h2></x-slot>
-    <div class="py-6"><div class="max-w-3xl mx-auto sm:px-6 lg:px-8"><div class="bg-white shadow-sm sm:rounded-lg p-6">
-        <form method="POST" action="{{ route('users.update', $user) }}">@csrf @method('PUT')
-            <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-medium text-gray-700">Name</label><input type="text" name="name" value="{{ old('name', $user->name) }}" class="mt-1 block w-full rounded-md border-gray-300" required></div>
-                    <div><label class="block text-sm font-medium text-gray-700">Email</label><input type="email" name="email" value="{{ old('email', $user->email) }}" class="mt-1 block w-full rounded-md border-gray-300" required></div>
+    <div class="max-w-3xl">
+        <div class="mb-4">
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Ubah Pengguna: {{ $user->name }}</h1>
+            <p class="text-xs text-slate-500">Perbarui data profil, kata sandi, atau peran akses akun.</p>
+        </div>
+
+        <div class="panel">
+            <form method="POST" action="{{ route('users.update', $user) }}" class="divide-y divide-slate-200">
+                @csrf @method('PUT')
+                <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap <span class="text-rose-600">*</span></label>
+                            <input type="text" name="name" value="{{ old('name', $user->name) }}" required class="input-itms w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Alamat Email <span class="text-rose-600">*</span></label>
+                            <input type="email" name="email" value="{{ old('email', $user->email) }}" required class="input-itms w-full">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Kata Sandi Baru <span class="font-normal normal-case text-slate-400">(opsional)</span></label>
+                            <input type="password" name="password" class="input-itms w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Konfirmasi Kata Sandi</label>
+                            <input type="password" name="password_confirmation" class="input-itms w-full">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Nomor Telepon</label>
+                            <input type="text" name="phone" value="{{ old('phone', $user->phone) }}" class="input-itms w-full font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Departemen</label>
+                            <input type="text" name="department" value="{{ old('department', $user->department) }}" class="input-itms w-full">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-2">Peran Akses (Role)</label>
+                        <div class="flex flex-wrap gap-4">
+                            @foreach($roles as $role)
+                                <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                    <input type="checkbox" name="roles[]" value="{{ $role->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-blue-600" {{ in_array($role->id, old('roles', $user->roles->pluck('id')->toArray())) ? 'checked' : '' }}>
+                                    <span>{{ $role->name }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-medium text-gray-700">New Password (leave blank to keep)</label><input type="password" name="password" class="mt-1 block w-full rounded-md border-gray-300"></div>
-                    <div><label class="block text-sm font-medium text-gray-700">Confirm Password</label><input type="password" name="password_confirmation" class="mt-1 block w-full rounded-md border-gray-300"></div>
+
+                <div class="px-5 py-3 bg-slate-50 flex items-center justify-end gap-2">
+                    <a href="{{ route('users.show', $user) }}" class="btn-itms btn-itms-secondary">Batal</a>
+                    <button type="submit" class="btn-itms btn-itms-primary">Simpan Perubahan</button>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-medium text-gray-700">Phone</label><input type="text" name="phone" value="{{ old('phone', $user->phone) }}" class="mt-1 block w-full rounded-md border-gray-300"></div>
-                    <div><label class="block text-sm font-medium text-gray-700">Department</label><input type="text" name="department" value="{{ old('department', $user->department) }}" class="mt-1 block w-full rounded-md border-gray-300"></div>
-                </div>
-                <div><label class="block text-sm font-medium text-gray-700 mb-2">Roles</label>
-                    <div class="flex flex-wrap gap-4">@foreach($roles as $role)
-                        <label class="flex items-center text-sm"><input type="checkbox" name="roles[]" value="{{ $role->id }}" class="rounded border-gray-300 mr-2" {{ in_array($role->id, old('roles', $user->roles->pluck('id')->toArray())) ? 'checked' : '' }}> {{ $role->name }}</label>
-                    @endforeach</div>
-                </div>
-                <div class="flex justify-end gap-3">
-                    <a href="{{ route('users.show', $user) }}" class="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</a>
-                    <button type="submit" class="px-4 py-2 text-sm text-white bg-indigo-600 rounded-md hover:bg-indigo-700">Update User</button>
-                </div>
-            </div>
-        </form>
-    </div></div></div>
+            </form>
+        </div>
+    </div>
 </x-app-layout>

@@ -1,14 +1,45 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $user->name }}</h2></x-slot>
-    <div class="py-6"><div class="max-w-3xl mx-auto sm:px-6 lg:px-8"><div class="bg-white shadow-sm sm:rounded-lg p-6">
-        <dl class="space-y-3 text-sm">
-            <div><dt class="text-gray-500">Email</dt><dd>{{ $user->email }}</dd></div>
-            <div><dt class="text-gray-500">Phone</dt><dd>{{ $user->phone ?? '-' }}</dd></div>
-            <div><dt class="text-gray-500">Department</dt><dd>{{ $user->department ?? '-' }}</dd></div>
-            <div><dt class="text-gray-500">Status</dt><dd><span class="px-2 py-1 text-xs rounded-full {{ $user->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">{{ $user->is_active ? 'Active' : 'Inactive' }}</span></dd></div>
-            <div><dt class="text-gray-500">Roles</dt><dd>@foreach($user->roles as $r)<span class="px-2 py-1 text-xs rounded-full bg-indigo-100 text-indigo-800 mr-1">{{ $r->name }}</span>@endforeach @if($user->roles->isEmpty()) - @endif</dd></div>
-            <div><dt class="text-gray-500">Joined</dt><dd>{{ $user->created_at->format('d M Y') }}</dd></div>
-        </dl>
-        <div class="mt-6"><a href="{{ route('users.edit', $user) }}" class="bg-indigo-600 text-white px-4 py-2 rounded text-sm hover:bg-indigo-700">Edit User</a></div>
-    </div></div></div>
+    <div class="max-w-2xl">
+        <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+                <h1 class="text-lg font-semibold tracking-tight text-slate-900">{{ $user->name }}</h1>
+                <p class="text-xs text-slate-500">Detail informasi akun pengguna sistem.</p>
+            </div>
+            <a href="{{ route('users.edit', $user) }}" class="btn-itms btn-itms-primary btn-itms-sm">Ubah Pengguna</a>
+        </div>
+
+        <div class="panel">
+            <div class="divide-y divide-slate-100 text-xs">
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-500">Email</span>
+                    <span class="font-medium text-slate-900">{{ $user->email }}</span>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-500">Telepon</span>
+                    <span class="font-mono text-slate-900">{{ $user->phone ?? '-' }}</span>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-500">Departemen</span>
+                    <span class="font-medium text-slate-900">{{ $user->department ?? '-' }}</span>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-500">Status</span>
+                    <span class="badge {{ $user->is_active ? 'badge-active' : 'badge-inactive' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-500">Peran</span>
+                    <div class="flex flex-wrap gap-1">
+                        @foreach($user->roles as $r)
+                            <span class="badge badge-open">{{ $r->name }}</span>
+                        @endforeach
+                        @if($user->roles->isEmpty()) <span class="text-slate-400">-</span> @endif
+                    </div>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="text-slate-500">Terdaftar</span>
+                    <span class="font-mono tabular-nums text-slate-700">{{ $user->created_at->format('d M Y') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
 </x-app-layout>

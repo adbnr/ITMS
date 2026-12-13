@@ -1,21 +1,46 @@
 <x-app-layout>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-        <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Manufacturers</h1>
-        <a href="{{ route('manufacturers.create') }}" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 8px 20px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600;">+ New Manufacturer</a>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Pabrikan Perangkat</h1>
+            <p class="text-xs text-slate-500">Daftar produsen perangkat keras beserta tautan dukungan resmi.</p>
+        </div>
+        <a href="{{ route('manufacturers.create') }}" class="btn-itms btn-itms-primary btn-itms-sm self-start sm:self-auto">+ Pabrikan Baru</a>
     </div>
-    <div class="panel"><div class="panel-body" style="padding: 0;"><table class="data-table"><thead><tr><th>Name</th><th>Website</th><th>Support Email</th><th>Models</th><th>Action</th></tr></thead><tbody>
-        @forelse($manufacturers as $m)
-        <tr>
-            <td style="font-weight: 600;">{{ $m->name }}</td>
-            <td>@if($m->website)<a href="{{ $m->website }}" target="_blank" style="color: var(--primary);">{{ $m->website }}</a>@else - @endif</td>
-            <td>{{ $m->support_email ?? '-' }}</td>
-            <td><span class="badge badge-open">{{ $m->asset_models_count }}</span></td>
-            <td style="white-space: nowrap;">
-                <a href="{{ route('manufacturers.edit', $m) }}" style="color: var(--primary); font-size: 12px; font-weight: 600; text-decoration: none; padding: 4px 10px; border: 1px solid #c7d2fe; border-radius: 6px; margin-right: 4px;">Edit</a>
-                <form method="POST" action="{{ route('manufacturers.destroy', $m) }}" style="display: inline;">@csrf @method('DELETE')<button onclick="return confirm('Delete?')" style="color: #ef4444; font-size: 12px; font-weight: 600; background: none; border: 1px solid #fecaca; border-radius: 6px; padding: 4px 10px; cursor: pointer;">Delete</button></form>
-            </td>
-        </tr>
-        @empty <tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 40px;">No manufacturers found.</td></tr>
-        @endforelse
-    </tbody></table>{{ $manufacturers->links() }}</div></div>
+
+    <div class="panel">
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nama Pabrikan</th>
+                        <th>Situs Web</th>
+                        <th>Email Dukungan</th>
+                        <th>Model</th>
+                        <th class="text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($manufacturers as $m)
+                    <tr>
+                        <td class="font-semibold text-slate-900">{{ $m->name }}</td>
+                        <td>@if($m->website)<a href="{{ $m->website }}" target="_blank" class="link-primary text-xs">{{ $m->website }}</a>@else - @endif</td>
+                        <td class="text-xs">{{ $m->support_email ?? '-' }}</td>
+                        <td><span class="badge badge-open tabular-nums">{{ $m->asset_models_count }}</span></td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('manufacturers.edit', $m) }}" class="btn-itms btn-itms-secondary btn-itms-sm">Ubah</a>
+                                <form method="POST" action="{{ route('manufacturers.destroy', $m) }}" class="inline">@csrf @method('DELETE')
+                                    <button type="submit" onclick="return confirm('Hapus pabrikan ini?')" class="btn-itms btn-itms-danger btn-itms-sm">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="5" class="text-center text-slate-400 py-10">Belum ada data pabrikan ditemukan.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        {{ $manufacturers->links() }}
+    </div>
 </x-app-layout>

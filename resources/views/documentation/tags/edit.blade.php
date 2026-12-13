@@ -1,29 +1,27 @@
 <x-app-layout>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-        <div>
-            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Edit Tag</h1>
-            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
-                <a href="{{ route('doc-tags.index') }}" style="color: var(--text-muted); text-decoration: none;">Tags</a> / Edit
-            </p>
+    <div class="max-w-md">
+        <div class="mb-4">
+            <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
+                <a href="{{ route('doc-tags.index') }}" class="hover:text-slate-900 no-underline">Tag Dokumen</a>
+                <span class="text-slate-300">/</span>
+                <span class="text-slate-900 font-medium">Ubah</span>
+            </nav>
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">Ubah Tag: {{ $tag->name }}</h1>
         </div>
-    </div>
 
-    <div style="max-width: 400px;">
         <div class="panel">
-            <div class="panel-body" style="padding: 24px;">
-                <form method="POST" action="{{ route('doc-tags.update', $tag) }}">
-                    @csrf @method('PUT')
-                    <div style="margin-bottom: 24px;">
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Tag Name *</label>
-                        <input type="text" name="name" value="{{ old('name', $tag->name) }}" required autofocus style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; outline: none;">
-                        @error('name') <span style="color: #ef4444; font-size: 12px;">{{ $message }}</span> @enderror
-                    </div>
-                    <div style="display: flex; justify-content: flex-end; gap: 12px;">
-                        <a href="{{ route('doc-tags.index') }}" style="padding: 10px 24px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; text-decoration: none; color: var(--text-secondary);">Cancel</a>
-                        <button type="submit" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer;">Update Tag</button>
-                    </div>
-                </form>
-            </div>
+            <form method="POST" action="{{ route('doc-tags.update', $tag) }}" class="divide-y divide-slate-200">
+                @csrf @method('PUT')
+                <div class="p-5">
+                    <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Nama Tag <span class="text-rose-600">*</span></label>
+                    <input type="text" name="name" value="{{ old('name', $tag->name) }}" required autofocus class="input-itms w-full">
+                    @error('name') <span class="text-xs text-rose-600 mt-1 block">{{ $message }}</span> @enderror
+                </div>
+                <div class="px-5 py-3 bg-slate-50 flex items-center justify-end gap-2">
+                    <a href="{{ route('doc-tags.index') }}" class="btn-itms btn-itms-secondary">Batal</a>
+                    <button type="submit" class="btn-itms btn-itms-primary">Simpan Perubahan</button>
+                </div>
+            </form>
         </div>
     </div>
 </x-app-layout>

@@ -1,134 +1,127 @@
 <x-app-layout>
     {{-- Page Header --}}
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
         <div>
-            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">{{ $documentation->title }}</h1>
-            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
-                <a href="{{ route('docs.index') }}" style="color: var(--text-muted); text-decoration: none;">IT Documentation</a>
-                / {{ $documentation->category->name ?? 'General' }}
-            </p>
+            <nav class="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
+                <a href="{{ route('docs.index') }}" class="hover:text-slate-900 no-underline">Basis Pengetahuan</a>
+                <span class="text-slate-300">/</span>
+                <span class="text-slate-700">{{ $documentation->category->name ?? 'Umum' }}</span>
+            </nav>
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">{{ $documentation->title }}</h1>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
-            <span class="badge {{ $documentation->status === 'published' ? 'badge-active' : 'badge-open' }}" style="padding: 6px 12px;">{{ ucfirst($documentation->status) }}</span>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span class="badge {{ $documentation->status === 'published' ? 'badge-active' : 'badge-open' }}">{{ ucfirst($documentation->status) }}</span>
             @if($documentation->attachment)
-            <a href="{{ route('docs.download', $documentation) }}" class="badge badge-open" style="padding: 8px 16px; text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 14px; height: 14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-                Download
+            <a href="{{ route('docs.download', $documentation) }}" class="btn-itms btn-itms-secondary btn-itms-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Unduh Lampiran
             </a>
             @endif
             @can('update', $documentation)
-            <a href="{{ route('docs.edit', $documentation) }}" style="color: #64748b; font-size: 13px; font-weight: 600; text-decoration: none; padding: 8px 16px; border: 1px solid var(--border-color); border-radius: 8px;">Edit</a>
+            <a href="{{ route('docs.edit', $documentation) }}" class="btn-itms btn-itms-secondary btn-itms-sm">Ubah</a>
             @endcan
             @can('delete', $documentation)
-            <form method="POST" action="{{ route('docs.destroy', $documentation) }}" style="display: inline;" onsubmit="return confirm('Delete this document permanently?')">
+            <form method="POST" action="{{ route('docs.destroy', $documentation) }}" class="inline" onsubmit="return confirm('Hapus dokumen ini secara permanen?')">
                 @csrf @method('DELETE')
-                <button type="submit" style="color: #ef4444; font-size: 13px; font-weight: 600; background: none; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 16px; cursor: pointer;">Delete</button>
+                <button type="submit" class="btn-itms btn-itms-danger btn-itms-sm">Hapus</button>
             </form>
             @endcan
         </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 280px; gap: 20px;">
-        {{-- Main Content --}}
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-            {{-- Description --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 space-y-4">
             @if($documentation->description)
-            <div class="panel" style="padding: 16px 20px; border-left: 4px solid var(--primary);">
-                <p style="margin: 0; color: var(--text-secondary); font-size: 14px;">{{ $documentation->description }}</p>
+            <div class="panel p-4 border-l-2 border-l-blue-600">
+                <p class="text-sm text-slate-600 m-0">{{ $documentation->description }}</p>
             </div>
             @endif
 
-            {{-- Tags --}}
             @if($documentation->tags->count())
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <div class="flex flex-wrap gap-1.5">
                 @foreach($documentation->tags as $tag)
-                <a href="{{ route('docs.index', ['tag_id' => $tag->id]) }}" class="badge badge-open" style="text-decoration: none; font-size: 12px; padding: 4px 10px;">
-                    🏷 {{ $tag->name }}
+                <a href="{{ route('docs.index', ['tag_id' => $tag->id]) }}" class="badge badge-closed no-underline hover:bg-slate-200">
+                    # {{ $tag->name }}
                 </a>
                 @endforeach
             </div>
             @endif
 
-            {{-- Document Body --}}
-            <div class="panel">
-                <div class="panel-body" style="padding: 28px;">
-                    <div class="doc-content" style="line-height: 1.7; font-size: 15px; color: var(--text-primary);">
-                        {!! $documentation->content !!}
-                    </div>
+            <div class="panel p-6">
+                <div class="doc-content text-sm text-slate-800 leading-relaxed">
+                    {!! $documentation->content !!}
                 </div>
             </div>
 
-            {{-- Structured Meta --}}
             @if($documentation->meta->count())
             <div class="panel">
-                <div class="panel-body" style="padding: 0;">
-                    <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color);">
-                        <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0;">📋 Structured Information</h3>
-                    </div>
-                    <div style="overflow-x: auto;">
-                        <table class="data-table">
-                            <tbody>
-                                @foreach($documentation->meta as $meta)
-                                <tr>
-                                    <td style="font-weight: 600; width: 200px; background: var(--bg-secondary, #f8fafc); font-size: 13px; color: var(--text-secondary);">{{ ucwords(str_replace('_', ' ', $meta->key)) }}</td>
-                                    <td style="white-space: pre-wrap; font-size: 14px;">{{ $meta->value ?: '—' }}</td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="panel-header"><div class="panel-title">Informasi Terstruktur</div></div>
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <tbody>
+                            @foreach($documentation->meta as $meta)
+                            <tr>
+                                <td class="font-semibold w-48 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">{{ ucwords(str_replace('_', ' ', $meta->key)) }}</td>
+                                <td class="whitespace-pre-wrap text-sm text-slate-900 font-mono">{{ $meta->value ?: '—' }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
             @endif
         </div>
 
-        {{-- Sidebar --}}
-        <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="lg:col-span-4 space-y-4">
             <div class="panel">
-                <div class="panel-body" style="padding: 20px;">
-                    <h4 style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px;">Document Details</h4>
-                    <div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px;">
-                        <div>
-                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px;">Category</div>
-                            <div style="color: var(--text-primary);">{{ $documentation->category->icon ?? '' }} {{ $documentation->category->name ?? '—' }}</div>
-                        </div>
-                        <div>
-                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px;">Created By</div>
-                            <div style="color: var(--text-primary);">{{ $documentation->creator->name ?? '—' }}</div>
-                            <div style="color: var(--text-muted); font-size: 11px;">{{ $documentation->created_at->format('d M Y, H:i') }}</div>
-                        </div>
-                        @if($documentation->updater)
-                        <div>
-                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px;">Last Updated By</div>
-                            <div style="color: var(--text-primary);">{{ $documentation->updater->name }}</div>
-                            <div style="color: var(--text-muted); font-size: 11px;">{{ $documentation->updated_at->format('d M Y, H:i') }}</div>
-                        </div>
-                        @endif
-                        @if($documentation->attachment)
-                        <div>
-                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px;">Attachment</div>
-                            <a href="{{ route('docs.download', $documentation) }}" style="color: var(--primary); font-size: 12px; text-decoration: none; word-break: break-all;">
-                                📎 {{ $documentation->attachment_original_name ?? basename($documentation->attachment) }}
-                            </a>
-                        </div>
-                        @endif
+                <div class="panel-header"><div class="panel-title">Detail Dokumen</div></div>
+                <div class="divide-y divide-slate-100 text-xs">
+                    <div class="px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-slate-500">Kategori</span>
+                        <span class="font-medium text-slate-900">{{ $documentation->category->name ?? '—' }}</span>
                     </div>
+                    <div class="px-4 py-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500">Dibuat Oleh</span>
+                            <span class="font-medium text-slate-900">{{ $documentation->creator->name ?? '—' }}</span>
+                        </div>
+                        <div class="font-mono text-[11px] text-slate-400 text-right mt-0.5 tabular-nums">{{ $documentation->created_at->format('d M Y, H:i') }}</div>
+                    </div>
+                    @if($documentation->updater)
+                    <div class="px-4 py-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500">Diperbarui Oleh</span>
+                            <span class="font-medium text-slate-900">{{ $documentation->updater->name }}</span>
+                        </div>
+                        <div class="font-mono text-[11px] text-slate-400 text-right mt-0.5 tabular-nums">{{ $documentation->updated_at->format('d M Y, H:i') }}</div>
+                    </div>
+                    @endif
+                    @if($documentation->attachment)
+                    <div class="px-4 py-2.5">
+                        <div class="text-slate-500 mb-1">Lampiran</div>
+                        <a href="{{ route('docs.download', $documentation) }}" class="link-primary font-mono text-xs break-all">
+                            {{ $documentation->attachment_original_name ?? basename($documentation->attachment) }}
+                        </a>
+                    </div>
+                    @endif
                 </div>
             </div>
-            <a href="{{ route('docs.index') }}" style="display: block; text-align: center; padding: 10px 20px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; text-decoration: none; color: var(--text-secondary);">← Back to Documentation</a>
+
+            <a href="{{ route('docs.index') }}" class="btn-itms btn-itms-secondary w-full">← Kembali ke Basis Pengetahuan</a>
         </div>
     </div>
 
     <style>
-        .doc-content h1,.doc-content h2,.doc-content h3 { margin-top: 1.2em; margin-bottom: .5em; font-weight: 600; }
+        .doc-content h1,.doc-content h2,.doc-content h3 { margin-top: 1.2em; margin-bottom: .5em; font-weight: 600; color: #0f172a; }
         .doc-content p { margin-bottom: .8em; }
         .doc-content ul,.doc-content ol { padding-left: 1.5em; margin-bottom: .8em; }
         .doc-content table { width: 100%; border-collapse: collapse; margin-bottom: 1em; }
-        .doc-content table th,.doc-content table td { padding: 8px 12px; border: 1px solid var(--border-color); }
-        .doc-content table th { font-weight: 600; }
-        .doc-content code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: monospace; }
-        .doc-content pre { background: #f1f5f9; padding: 12px 16px; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
-        .doc-content blockquote { border-left: 4px solid var(--primary); padding-left: 16px; color: var(--text-secondary); margin-bottom: .8em; }
-        .doc-content img { max-width: 100%; border-radius: 8px; }
+        .doc-content table th,.doc-content table td { padding: 8px 12px; border: 1px solid #e2e8f0; }
+        .doc-content table th { font-weight: 600; background: #f8fafc; }
+        .doc-content code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+        .doc-content pre { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 6px; overflow-x: auto; margin-bottom: 1em; }
+        .doc-content blockquote { border-left: 3px solid #2563eb; padding-left: 14px; color: #475569; margin-bottom: .8em; }
+        .doc-content img { max-width: 100%; border-radius: 6px; border: 1px solid #e2e8f0; }
     </style>
 </x-app-layout>

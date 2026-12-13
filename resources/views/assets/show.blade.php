@@ -1,198 +1,256 @@
 <x-app-layout>
     {{-- Header --}}
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
-            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">{{ $asset->asset_tag ?? $asset->asset_code }}</h1>
-            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">{{ $asset->name }}</p>
+            <h1 class="font-mono text-lg font-bold tracking-tight text-slate-900">{{ $asset->asset_tag ?? $asset->asset_code }}</h1>
+            <p class="text-sm text-slate-600 mt-0.5">{{ $asset->name }}</p>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <a href="{{ route('assets.qrcode', $asset) }}" class="badge badge-open" style="padding: 8px 16px; text-decoration: none; font-size: 13px;">QR Code</a>
-            <a href="{{ route('assets.edit', $asset) }}" style="background: var(--text-primary); color: white; padding: 8px 20px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600;">Edit</a>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="{{ route('assets.qrcode', $asset) }}" class="btn-itms btn-itms-secondary btn-itms-sm font-mono">Kode QR</a>
+            <a href="{{ route('assets.edit', $asset) }}" class="btn-itms btn-itms-primary btn-itms-sm">Ubah Aset</a>
         </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {{-- Main Content --}}
-        <div>
-            {{-- Tab Navigation --}}
-            <div x-data="{ tab: 'info' }" style="display: flex; flex-direction: column; gap: 20px;">
-                <div style="display: flex; gap: 4px; border-bottom: 2px solid var(--border-color); padding-bottom: 0;">
-                    <button @click="tab = 'info'" :style="tab === 'info' ? 'border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 600;' : 'color: var(--text-muted);'" style="padding: 10px 20px; background: none; border: none; cursor: pointer; font-size: 14px; margin-bottom: -2px;">General Info</button>
-                    <button @click="tab = 'assignments'" :style="tab === 'assignments' ? 'border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 600;' : 'color: var(--text-muted);'" style="padding: 10px 20px; background: none; border: none; cursor: pointer; font-size: 14px; margin-bottom: -2px;">Assignments ({{ $asset->assignments->count() }})</button>
-                    <button @click="tab = 'maintenance'" :style="tab === 'maintenance' ? 'border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 600;' : 'color: var(--text-muted);'" style="padding: 10px 20px; background: none; border: none; cursor: pointer; font-size: 14px; margin-bottom: -2px;">Maintenance ({{ $asset->maintenanceLogs->count() }})</button>
-                    <button @click="tab = 'files'" :style="tab === 'files' ? 'border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 600;' : 'color: var(--text-muted);'" style="padding: 10px 20px; background: none; border: none; cursor: pointer; font-size: 14px; margin-bottom: -2px;">Files ({{ $asset->files->count() }})</button>
-                    <button @click="tab = 'logs'" :style="tab === 'logs' ? 'border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 600;' : 'color: var(--text-muted);'" style="padding: 10px 20px; background: none; border: none; cursor: pointer; font-size: 14px; margin-bottom: -2px;">Audit Log</button>
-                </div>
+        <div class="lg:col-span-8" x-data="{ tab: 'info' }">
+            <div class="flex flex-wrap gap-1 border-b border-slate-200 mb-4">
+                <button type="button" @click="tab = 'info'" :class="tab === 'info' ? 'border-b-2 border-blue-600 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-800'" class="px-3.5 py-2 text-xs bg-transparent border-0 cursor-pointer -mb-px">Informasi Umum</button>
+                <button type="button" @click="tab = 'assignments'" :class="tab === 'assignments' ? 'border-b-2 border-blue-600 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-800'" class="px-3.5 py-2 text-xs bg-transparent border-0 cursor-pointer -mb-px">Penugasan (<span class="tabular-nums">{{ $asset->assignments->count() }}</span>)</button>
+                <button type="button" @click="tab = 'maintenance'" :class="tab === 'maintenance' ? 'border-b-2 border-blue-600 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-800'" class="px-3.5 py-2 text-xs bg-transparent border-0 cursor-pointer -mb-px">Pemeliharaan (<span class="tabular-nums">{{ $asset->maintenanceLogs->count() }}</span>)</button>
+                <button type="button" @click="tab = 'files'" :class="tab === 'files' ? 'border-b-2 border-blue-600 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-800'" class="px-3.5 py-2 text-xs bg-transparent border-0 cursor-pointer -mb-px">Berkas (<span class="tabular-nums">{{ $asset->files->count() }}</span>)</button>
+                <button type="button" @click="tab = 'logs'" :class="tab === 'logs' ? 'border-b-2 border-blue-600 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-800'" class="px-3.5 py-2 text-xs bg-transparent border-0 cursor-pointer -mb-px">Log Audit</button>
+            </div>
 
-                {{-- Tab: General Info --}}
-                <div x-show="tab === 'info'" class="panel">
-                    <div class="panel-body" style="padding: 24px;">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Model</span><p style="font-weight: 500;">{{ $asset->display_model }}</p></div>
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Serial Number</span><p style="font-weight: 500; font-family: monospace;">{{ $asset->serial_number ?? '-' }}</p></div>
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Location</span><p style="font-weight: 500;">{{ $asset->display_location }}</p></div>
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Supplier</span><p style="font-weight: 500;">{{ $asset->supplier ?? '-' }}</p></div>
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Purchase Date</span><p style="font-weight: 500;">{{ $asset->purchase_date?->format('d M Y') ?? '-' }}</p></div>
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Purchase Cost</span><p style="font-weight: 500;">{{ $asset->purchase_cost ? 'Rp ' . number_format($asset->purchase_cost, 0, ',', '.') : '-' }}</p></div>
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Warranty</span><p style="font-weight: 500; {{ $asset->isWarrantyExpired() ? 'color: #ef4444;' : '' }}">{{ $asset->warranty_date?->format('d M Y') ?? '-' }}</p></div>
-                            <div><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Depreciation</span><p style="font-weight: 500;">Rp {{ number_format($depreciation['current_value'], 0, ',', '.') }} ({{ $depreciation['age_years'] }}y)</p></div>
+            {{-- Tab: Informasi Umum --}}
+            <div x-show="tab === 'info'" class="panel">
+                <div class="p-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Model</div>
+                            <div class="font-medium text-slate-900 mt-0.5">{{ $asset->display_model }}</div>
                         </div>
-                        @if($asset->notes)<div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color);"><span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Notes</span><p style="margin-top: 4px; color: var(--text-secondary);">{{ $asset->notes }}</p></div>@endif
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Nomor Seri</div>
+                            <div class="font-mono font-medium text-slate-900 mt-0.5">{{ $asset->serial_number ?? '-' }}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Lokasi</div>
+                            <div class="font-medium text-slate-900 mt-0.5">{{ $asset->display_location }}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Pemasok</div>
+                            <div class="font-medium text-slate-900 mt-0.5">{{ $asset->supplier ?? '-' }}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Tanggal Pembelian</div>
+                            <div class="font-mono text-xs text-slate-800 mt-0.5 tabular-nums">{{ $asset->purchase_date?->format('d M Y') ?? '-' }}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Biaya Pembelian</div>
+                            <div class="font-mono text-xs font-medium text-slate-900 mt-0.5 tabular-nums">{{ $asset->purchase_cost ? 'Rp ' . number_format($asset->purchase_cost, 0, ',', '.') : '-' }}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Garansi</div>
+                            <div class="font-mono text-xs mt-0.5 tabular-nums {{ $asset->isWarrantyExpired() ? 'text-rose-700 font-semibold' : 'text-slate-800' }}">{{ $asset->warranty_date?->format('d M Y') ?? '-' }}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Nilai Buku (Depresiasi)</div>
+                            <div class="font-mono text-xs font-medium text-slate-900 mt-0.5 tabular-nums">Rp {{ number_format($depreciation['current_value'], 0, ',', '.') }} ({{ $depreciation['age_years'] }} thn)</div>
+                        </div>
+                    </div>
+                    @if($asset->notes)
+                        <div class="mt-4 pt-4 border-t border-slate-200">
+                            <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Catatan</div>
+                            <p class="text-sm text-slate-700 mt-1">{{ $asset->notes }}</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Tab: Penugasan --}}
+            <div x-show="tab === 'assignments'" style="display:none;" class="space-y-4">
+                @if(!$asset->assigned_user_id)
+                <div class="panel">
+                    <div class="panel-header"><div class="panel-title">Tugaskan Aset ke Pengguna</div></div>
+                    <div class="panel-body">
+                        <form method="POST" action="{{ route('assets.assign', $asset) }}" class="flex flex-wrap gap-3 items-end">
+                            @csrf
+                            <div>
+                                <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1">Pengguna *</label>
+                                <select name="assigned_to_user_id" required class="select-itms">
+                                    <option value="">Pilih Pengguna</option>
+                                    @foreach(\App\Models\User::where('is_active', true)->get() as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1">Estimasi Kembali</label>
+                                <input type="date" name="expected_return_date" class="input-itms font-mono">
+                            </div>
+                            <div class="flex-1 min-w-[160px]">
+                                <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1">Catatan</label>
+                                <input type="text" name="notes" class="input-itms w-full">
+                            </div>
+                            <button type="submit" class="btn-itms btn-itms-primary">Tugaskan</button>
+                        </form>
                     </div>
                 </div>
-
-                {{-- Tab: Assignments --}}
-                <div x-show="tab === 'assignments'" style="display: flex; flex-direction: column; gap: 16px;">
-                    @if(!$asset->assigned_user_id)
-                    <div class="panel"><div class="panel-body" style="padding: 20px;">
-                        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Assign Asset</h3>
-                        <form method="POST" action="{{ route('assets.assign', $asset) }}" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                @else
+                <div class="panel">
+                    <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-sm text-slate-600">Saat ini digunakan oleh <strong class="text-slate-900">{{ $asset->assignedUser->name }}</strong></span>
+                        <form method="POST" action="{{ route('assets.return', $asset) }}">
                             @csrf
-                            <div><label style="font-size: 12px; color: var(--text-muted);">User *</label><select name="assigned_to_user_id" required style="padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;">
-                                <option value="">Select User</option>
-                                @foreach(\App\Models\User::where('is_active', true)->get() as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
-                            </select></div>
-                            <div><label style="font-size: 12px; color: var(--text-muted);">Expected Return</label><input type="date" name="expected_return_date" style="padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;"></div>
-                            <div><label style="font-size: 12px; color: var(--text-muted);">Notes</label><input type="text" name="notes" style="padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;"></div>
-                            <button type="submit" style="background: var(--primary); color: white; padding: 8px 16px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer;">Assign</button>
+                            <button type="submit" class="btn-itms btn-itms-secondary btn-itms-sm text-amber-800 border-amber-200 bg-amber-50 hover:bg-amber-100">Kembalikan Aset</button>
                         </form>
-                    </div></div>
-                    @else
-                    <div class="panel"><div class="panel-body" style="padding: 20px;">
-                        <form method="POST" action="{{ route('assets.return', $asset) }}" style="display: flex; justify-content: space-between; align-items: center;">
-                            @csrf
-                            <span style="color: var(--text-secondary);">Currently assigned to <strong>{{ $asset->assignedUser->name }}</strong></span>
-                            <button type="submit" style="background: #f59e0b; color: white; padding: 8px 16px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer;">Return Asset</button>
-                        </form>
-                    </div></div>
-                    @endif
+                    </div>
+                </div>
+                @endif
 
-                    <div class="panel"><div class="panel-body" style="padding: 0;">
+                <div class="panel">
+                    <div class="overflow-x-auto">
                         <table class="data-table">
-                            <thead><tr><th>User</th><th>Assigned By</th><th>Date</th><th>Expected Return</th><th>Returned</th><th>Notes</th></tr></thead>
+                            <thead><tr><th>Pengguna</th><th>Ditugaskan Oleh</th><th>Tanggal</th><th>Estimasi Kembali</th><th>Status Kembali</th><th>Catatan</th></tr></thead>
                             <tbody>
                                 @forelse($asset->assignments as $a)
                                 <tr>
-                                    <td style="font-weight: 500;">{{ $a->assignedTo->name ?? '-' }}</td>
+                                    <td class="font-medium text-slate-900">{{ $a->assignedTo->name ?? '-' }}</td>
                                     <td>{{ $a->assignedByUser->name ?? '-' }}</td>
-                                    <td>{{ $a->assigned_date->format('d M Y') }}</td>
-                                    <td>{{ $a->expected_return_date?->format('d M Y') ?? '-' }}</td>
-                                    <td>{!! $a->returned_date ? '<span class="badge badge-active">' . $a->returned_date->format('d M Y') . '</span>' : '<span class="badge badge-in-progress">Active</span>' !!}</td>
-                                    <td style="color: var(--text-muted); font-size: 13px;">{{ $a->notes ?? '-' }}</td>
+                                    <td class="font-mono text-xs tabular-nums">{{ $a->assigned_date->format('d M Y') }}</td>
+                                    <td class="font-mono text-xs tabular-nums">{{ $a->expected_return_date?->format('d M Y') ?? '-' }}</td>
+                                    <td>{!! $a->returned_date ? '<span class="badge badge-active font-mono">' . $a->returned_date->format('d M Y') . '</span>' : '<span class="badge badge-in-progress">Dipinjam</span>' !!}</td>
+                                    <td class="text-slate-500 text-xs">{{ $a->notes ?? '-' }}</td>
                                 </tr>
-                                @empty <tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 24px;">No assignment history.</td></tr>
+                                @empty <tr><td colspan="6" class="text-center text-slate-400 py-6">Belum ada riwayat penugasan.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
-                    </div></div>
-                </div>
-
-                {{-- Tab: Maintenance --}}
-                <div x-show="tab === 'maintenance'" style="display: flex; flex-direction: column; gap: 16px;">
-                    <div style="display: flex; justify-content: flex-end;">
-                        <a href="{{ route('asset-maintenance.create', ['asset_id' => $asset->id]) }}" style="background: var(--primary); color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;">+ Add Maintenance</a>
                     </div>
-                    <div class="panel"><div class="panel-body" style="padding: 0;">
+                </div>
+            </div>
+
+            {{-- Tab: Pemeliharaan --}}
+            <div x-show="tab === 'maintenance'" style="display:none;" class="space-y-3">
+                <div class="flex justify-end">
+                    <a href="{{ route('asset-maintenance.create', ['asset_id' => $asset->id]) }}" class="btn-itms btn-itms-primary btn-itms-sm">+ Tambah Pemeliharaan</a>
+                </div>
+                <div class="panel">
+                    <div class="overflow-x-auto">
                         <table class="data-table">
-                            <thead><tr><th>Type</th><th>Vendor</th><th>Cost</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+                            <thead><tr><th>Jenis</th><th>Vendor</th><th>Biaya</th><th>Mulai</th><th>Selesai</th><th>Status</th></tr></thead>
                             <tbody>
                                 @forelse($asset->maintenanceLogs as $m)
                                 <tr>
-                                    <td style="font-weight: 500;">{{ $m->maintenance_type }}</td>
+                                    <td class="font-medium text-slate-900">{{ $m->maintenance_type }}</td>
                                     <td>{{ $m->vendor ?? '-' }}</td>
-                                    <td>{{ $m->cost ? 'Rp ' . number_format($m->cost, 0, ',', '.') : '-' }}</td>
-                                    <td>{{ $m->start_date->format('d M Y') }}</td>
-                                    <td>{{ $m->end_date?->format('d M Y') ?? '-' }}</td>
+                                    <td class="font-mono text-xs tabular-nums">{{ $m->cost ? 'Rp ' . number_format($m->cost, 0, ',', '.') : '-' }}</td>
+                                    <td class="font-mono text-xs tabular-nums">{{ $m->start_date->format('d M Y') }}</td>
+                                    <td class="font-mono text-xs tabular-nums">{{ $m->end_date?->format('d M Y') ?? '-' }}</td>
                                     <td>
                                         @php $mc = match($m->status) { 'Completed' => 'badge-active', 'In Progress' => 'badge-in-progress', default => 'badge-open' }; @endphp
                                         <span class="badge {{ $mc }}">{{ $m->status }}</span>
                                     </td>
                                 </tr>
-                                @empty <tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 24px;">No maintenance records.</td></tr>
+                                @empty <tr><td colspan="6" class="text-center text-slate-400 py-6">Belum ada catatan pemeliharaan.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
-                    </div></div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Tab: Berkas --}}
+            <div x-show="tab === 'files'" style="display:none;" class="space-y-4">
+                <div class="panel">
+                    <div class="panel-header"><div class="panel-title">Unggah Berkas</div></div>
+                    <div class="panel-body">
+                        <form method="POST" action="{{ route('asset-files.store', $asset) }}" enctype="multipart/form-data" class="flex flex-wrap gap-3 items-center">
+                            @csrf
+                            <input type="file" name="file" required class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:border-slate-200 file:text-xs file:font-medium file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100">
+                            <button type="submit" class="btn-itms btn-itms-primary btn-itms-sm">Unggah</button>
+                        </form>
+                    </div>
                 </div>
 
-                {{-- Tab: Files --}}
-                <div x-show="tab === 'files'" style="display: flex; flex-direction: column; gap: 16px;">
-                    <div class="panel"><div class="panel-body" style="padding: 20px;">
-                        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Upload File</h3>
-                        <form method="POST" action="{{ route('asset-files.store', $asset) }}" enctype="multipart/form-data" style="display: flex; gap: 12px; align-items: flex-end;">
-                            @csrf
-                            <input type="file" name="file" required style="padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px;">
-                            <button type="submit" style="background: var(--primary); color: white; padding: 8px 16px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer;">Upload</button>
-                        </form>
-                    </div></div>
-
-                    <div class="panel"><div class="panel-body" style="padding: 0;">
+                <div class="panel">
+                    <div class="overflow-x-auto">
                         <table class="data-table">
-                            <thead><tr><th>File</th><th>Type</th><th>Size</th><th>Uploaded By</th><th>Date</th><th>Action</th></tr></thead>
+                            <thead><tr><th>Nama Berkas</th><th>Tipe</th><th>Ukuran</th><th>Diunggah Oleh</th><th>Tanggal</th><th class="text-right">Aksi</th></tr></thead>
                             <tbody>
                                 @forelse($asset->files as $f)
                                 <tr>
-                                    <td style="font-weight: 500;">{{ $f->file_name }}</td>
-                                    <td>{{ $f->file_type ?? '-' }}</td>
-                                    <td>{{ $f->human_size }}</td>
+                                    <td class="font-medium text-slate-900">{{ $f->file_name }}</td>
+                                    <td class="font-mono text-xs">{{ $f->file_type ?? '-' }}</td>
+                                    <td class="font-mono text-xs tabular-nums">{{ $f->human_size }}</td>
                                     <td>{{ $f->uploader->name ?? '-' }}</td>
-                                    <td>{{ $f->created_at->format('d M Y') }}</td>
-                                    <td style="white-space: nowrap;">
-                                        <a href="{{ route('asset-files.download', $f) }}" style="color: var(--primary); font-size: 12px; font-weight: 600; text-decoration: none; margin-right: 8px;">Download</a>
-                                        <form method="POST" action="{{ route('asset-files.destroy', $f) }}" style="display: inline;">@csrf @method('DELETE')
-                                            <button type="submit" onclick="return confirm('Delete this file?')" style="color: #ef4444; font-size: 12px; font-weight: 600; background: none; border: none; cursor: pointer;">Delete</button>
-                                        </form>
+                                    <td class="font-mono text-xs tabular-nums">{{ $f->created_at->format('d M Y') }}</td>
+                                    <td class="text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1.5">
+                                            <a href="{{ route('asset-files.download', $f) }}" class="btn-itms btn-itms-secondary btn-itms-sm">Unduh</a>
+                                            <form method="POST" action="{{ route('asset-files.destroy', $f) }}" class="inline">@csrf @method('DELETE')
+                                                <button type="submit" onclick="return confirm('Hapus berkas ini?')" class="btn-itms btn-itms-danger btn-itms-sm">Hapus</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
-                                @empty <tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 24px;">No files attached.</td></tr>
+                                @empty <tr><td colspan="6" class="text-center text-slate-400 py-6">Tidak ada berkas terlampir.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
-                    </div></div>
+                    </div>
                 </div>
+            </div>
 
-                {{-- Tab: Audit Log --}}
-                <div x-show="tab === 'logs'">
-                    <div class="panel"><div class="panel-body" style="padding: 20px;">
-                        <div style="display: flex; flex-direction: column; gap: 12px;">
-                            @forelse($asset->auditLogs as $log)
-                            <div style="display: flex; justify-content: space-between; align-items: start; border-left: 3px solid var(--primary); padding-left: 12px;">
-                                <div>
-                                    <span style="font-weight: 600; font-size: 13px;">{{ $log->action }}</span>
-                                    <span style="color: var(--text-muted); font-size: 12px; margin-left: 8px;">by {{ $log->user->name ?? 'System' }}</span>
-                                    @if($log->changes)<pre style="font-size: 11px; color: var(--text-muted); margin-top: 4px; white-space: pre-wrap;">{{ json_encode($log->changes, JSON_PRETTY_PRINT) }}</pre>@endif
-                                </div>
-                                <span style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">{{ $log->created_at->diffForHumans() }}</span>
+            {{-- Tab: Log Audit --}}
+            <div x-show="tab === 'logs'" style="display:none;" class="panel">
+                <div class="divide-y divide-slate-100">
+                    @forelse($asset->auditLogs as $log)
+                    <div class="p-4 flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="font-semibold text-slate-900">{{ $log->action }}</span>
+                                <span class="text-slate-400">oleh {{ $log->user->name ?? 'Sistem' }}</span>
                             </div>
-                            @empty <p style="text-align: center; color: var(--text-muted); padding: 24px;">No audit logs.</p>
-                            @endforelse
+                            @if($log->changes)<pre class="font-mono text-[11px] text-slate-500 mt-1.5 bg-slate-50 border border-slate-200 rounded p-2 whitespace-pre-wrap">{{ json_encode($log->changes, JSON_PRETTY_PRINT) }}</pre>@endif
                         </div>
-                    </div></div>
+                        <span class="font-mono text-[11px] text-slate-400 whitespace-nowrap">{{ $log->created_at->diffForHumans() }}</span>
+                    </div>
+                    @empty <p class="text-center text-slate-400 text-xs py-8">Belum ada log audit.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
 
         {{-- Sidebar Details --}}
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-            <div class="panel"><div class="panel-body" style="padding: 20px;">
-                <h4 style="font-weight: 600; margin-bottom: 12px;">Details</h4>
-                <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px;">
-                    <div><span style="color: var(--text-muted); font-size: 12px;">Status</span>
+        <div class="lg:col-span-4 space-y-4">
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title">Ringkasan Aset</div></div>
+                <div class="divide-y divide-slate-100 text-xs">
+                    <div class="px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-slate-500">Status</span>
                         @php $bc = match($asset->status) { 'Active' => 'badge-active', 'In Repair' => 'badge-in-progress', 'In Stock' => 'badge-open', default => 'badge-closed' }; @endphp
-                        <div><span class="badge {{ $bc }}">{{ $asset->status }}</span></div>
+                        <span class="badge {{ $bc }}">{{ $asset->status }}</span>
                     </div>
-                    <div><span style="color: var(--text-muted); font-size: 12px;">Category</span><div>{{ $asset->category->name ?? '-' }}</div></div>
-                    <div><span style="color: var(--text-muted); font-size: 12px;">Assigned To</span><div style="font-weight: 500;">{{ $asset->assignedUser->name ?? 'Unassigned' }}</div></div>
-                    <div><span style="color: var(--text-muted); font-size: 12px;">Asset Code</span><div style="font-family: monospace;">{{ $asset->asset_code }}</div></div>
+                    <div class="px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-slate-500">Kategori</span>
+                        <span class="font-medium text-slate-900">{{ $asset->category->name ?? '-' }}</span>
+                    </div>
+                    <div class="px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-slate-500">Pengguna</span>
+                        <span class="font-medium text-slate-900">{{ $asset->assignedUser->name ?? 'Belum ditugaskan' }}</span>
+                    </div>
+                    <div class="px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-slate-500">Kode Inventaris</span>
+                        <span class="font-mono text-slate-900">{{ $asset->asset_code }}</span>
+                    </div>
                 </div>
-            </div></div>
+            </div>
 
-            {{-- Delete --}}
-            <div class="panel"><div class="panel-body" style="padding: 20px;">
+            <div class="panel p-4">
                 <form method="POST" action="{{ route('assets.destroy', $asset) }}">@csrf @method('DELETE')
-                    <button type="submit" onclick="return confirm('Are you sure? This will delete the asset.')" style="width: 100%; background: #fef2f2; color: #ef4444; padding: 10px; border-radius: 8px; border: 1px solid #fecaca; font-weight: 600; cursor: pointer; font-size: 13px;">Delete Asset</button>
+                    <button type="submit" onclick="return confirm('Apakah Anda yakin? Data aset ini akan dihapus.')" class="btn-itms btn-itms-danger w-full">Hapus Aset</button>
                 </form>
-            </div></div>
+            </div>
         </div>
     </div>
 </x-app-layout>

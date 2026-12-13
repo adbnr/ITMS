@@ -1,98 +1,78 @@
 <x-app-layout>
-    <div style="max-width:640px; margin:0 auto;">
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:24px;">
-            <a href="{{ route('guide.index') }}" style="color:var(--text-muted); text-decoration:none; font-size:13px;">← Kembali</a>
-            <h1 style="font-size:20px; font-weight:700; color:var(--text-primary);">
-                {{ isset($tip) ? 'Edit Solusi Mandiri' : 'Tambah Solusi Mandiri' }}
-            </h1>
+    <div class="max-w-2xl">
+        <div class="flex items-center gap-3 mb-4">
+            <a href="{{ route('guide.index') }}" class="btn-itms btn-itms-secondary btn-itms-sm">← Kembali</a>
+            <div>
+                <h1 class="text-lg font-semibold tracking-tight text-slate-900">
+                    {{ isset($tip) ? 'Ubah Solusi Mandiri' : 'Tambah Solusi Mandiri' }}
+                </h1>
+            </div>
         </div>
 
         <div class="panel">
-            <div class="panel-body">
-                <form method="POST" action="{{ isset($tip) ? route('guide.tips.update', $tip) : route('guide.tips.store') }}">
-                    @csrf
-                    @if(isset($tip)) @method('PUT') @endif
+            <form method="POST" action="{{ isset($tip) ? route('guide.tips.update', $tip) : route('guide.tips.store') }}" class="divide-y divide-slate-200">
+                @csrf
+                @if(isset($tip)) @method('PUT') @endif
 
-                    {{-- Icon Class --}}
-                    <div style="margin-bottom:16px;">
-                        <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Icon (FontAwesome class) *</label>
-                        <input type="text" name="icon" value="{{ old('icon', $tip->icon ?? 'fas fa-lightbulb') }}" required
-                               placeholder="Contoh: fas fa-wifi"
-                               style="width:100%; padding:8px 12px; border:1px solid var(--border-color); border-radius:8px; font-size:14px; outline:none; font-family:inherit;">
-                        <p style="font-size:11px; color:var(--text-muted); margin-top:4px;">Cari icon di <a href="https://fontawesome.com/icons" target="_blank" style="color:var(--primary);">fontawesome.com/icons</a></p>
-                        @error('icon') <p style="color:#ef4444; font-size:12px; margin-top:4px;">{{ $message }}</p> @enderror
+                <div class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Kelas Ikon (FontAwesome) <span class="text-rose-600">*</span></label>
+                        <input type="text" name="icon" value="{{ old('icon', $tip->icon ?? 'fas fa-lightbulb') }}" required placeholder="Contoh: fas fa-wifi" class="input-itms w-full font-mono">
+                        <p class="text-[11px] text-slate-400 mt-1">Referensi ikon: <a href="https://fontawesome.com/icons" target="_blank" class="link-primary">fontawesome.com/icons</a></p>
+                        @error('icon') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Icon Colors --}}
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Warna Latar Icon *</label>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <input type="color" name="icon_bg" value="{{ old('icon_bg', $tip->icon_bg ?? '#dbeafe') }}"
-                                       style="width:40px; height:36px; border:1px solid var(--border-color); border-radius:6px; cursor:pointer; padding:2px;">
-                                <input type="text" id="icon_bg_text" value="{{ old('icon_bg', $tip->icon_bg ?? '#dbeafe') }}"
-                                       style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:8px; font-size:13px; outline:none;"
-                                       oninput="syncColor('icon_bg_text','icon_bg_color')">
-            </div>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Warna Latar Ikon <span class="text-rose-600">*</span></label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" name="icon_bg" value="{{ old('icon_bg', $tip->icon_bg ?? '#dbeafe') }}" class="w-9 h-9 border border-slate-200 rounded cursor-pointer p-0.5 bg-white">
+                                <input type="text" id="icon_bg_text" value="{{ old('icon_bg', $tip->icon_bg ?? '#dbeafe') }}" class="input-itms flex-1 font-mono" oninput="syncColor('icon_bg_text','icon_bg_color')">
+                            </div>
                             <input type="hidden" name="icon_bg" id="icon_bg_color" value="{{ old('icon_bg', $tip->icon_bg ?? '#dbeafe') }}">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Warna Icon *</label>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <input type="color" name="icon_color_picker" value="{{ old('icon_color', $tip->icon_color ?? '#2563eb') }}"
-                                       style="width:40px; height:36px; border:1px solid var(--border-color); border-radius:6px; cursor:pointer; padding:2px;"
-                                       oninput="syncColorPicker(this,'icon_color_text','icon_color')">
-                                <input type="text" id="icon_color_text" value="{{ old('icon_color', $tip->icon_color ?? '#2563eb') }}"
-                                       style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:8px; font-size:13px; outline:none;"
-                                       oninput="syncColor('icon_color_text','icon_color')">
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Warna Ikon <span class="text-rose-600">*</span></label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" name="icon_color_picker" value="{{ old('icon_color', $tip->icon_color ?? '#2563eb') }}" class="w-9 h-9 border border-slate-200 rounded cursor-pointer p-0.5 bg-white" oninput="syncColorPicker(this,'icon_color_text','icon_color')">
+                                <input type="text" id="icon_color_text" value="{{ old('icon_color', $tip->icon_color ?? '#2563eb') }}" class="input-itms flex-1 font-mono" oninput="syncColor('icon_color_text','icon_color')">
                             </div>
                             <input type="hidden" name="icon_color" id="icon_color" value="{{ old('icon_color', $tip->icon_color ?? '#2563eb') }}">
                         </div>
                     </div>
 
-                    {{-- Title --}}
-                    <div style="margin-bottom:16px;">
-                        <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Judul *</label>
-                        <input type="text" name="title" value="{{ old('title', $tip->title ?? '') }}" required maxlength="255"
-                               placeholder="Contoh: Internet Bermasalah?"
-                               style="width:100%; padding:8px 12px; border:1px solid var(--border-color); border-radius:8px; font-size:14px; outline:none; font-family:inherit;">
-                        @error('title') <p style="color:#ef4444; font-size:12px; margin-top:4px;">{{ $message }}</p> @enderror
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Judul <span class="text-rose-600">*</span></label>
+                        <input type="text" name="title" value="{{ old('title', $tip->title ?? '') }}" required maxlength="255" placeholder="Contoh: Internet Bermasalah?" class="input-itms w-full">
+                        @error('title') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Body --}}
-                    <div style="margin-bottom:16px;">
-                        <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Isi / Solusi *</label>
-                        <textarea name="body" rows="3" required
-                                  placeholder="Langkah-langkah solusi mandiri..."
-                                  style="width:100%; padding:8px 12px; border:1px solid var(--border-color); border-radius:8px; font-size:14px; outline:none; font-family:inherit; resize:vertical;">{{ old('body', $tip->body ?? '') }}</textarea>
-                        @error('body') <p style="color:#ef4444; font-size:12px; margin-top:4px;">{{ $message }}</p> @enderror
+                    <div>
+                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Isi / Langkah Solusi <span class="text-rose-600">*</span></label>
+                        <textarea name="body" rows="3" required placeholder="Langkah-langkah solusi mandiri..." class="textarea-itms w-full">{{ old('body', $tip->body ?? '') }}</textarea>
+                        @error('body') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Sort Order + Active --}}
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Urutan Tampil</label>
-                            <input type="number" name="sort_order" value="{{ old('sort_order', $tip->sort_order ?? 0) }}" min="0"
-                                   style="width:100%; padding:8px 12px; border:1px solid var(--border-color); border-radius:8px; font-size:14px; outline:none;">
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Urutan Tampil</label>
+                            <input type="number" name="sort_order" value="{{ old('sort_order', $tip->sort_order ?? 0) }}" min="0" class="input-itms w-full font-mono">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Status</label>
-                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; padding:8px 0;">
-                                <input type="checkbox" name="is_active" value="1" {{ old('is_active', $tip->is_active ?? true) ? 'checked' : '' }}
-                                       style="width:16px; height:16px;">
-                                <span style="font-size:14px;">Aktif (tampil di publik)</span>
+                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5">Status</label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer pt-2 text-sm text-slate-700">
+                                <input type="checkbox" name="is_active" value="1" {{ old('is_active', $tip->is_active ?? true) ? 'checked' : '' }} class="rounded border-slate-300 text-slate-900 focus:ring-blue-600">
+                                <span>Aktif (tampil di portal publik)</span>
                             </label>
                         </div>
                     </div>
+                </div>
 
-                    <div style="display:flex; gap:8px;">
-                        <button type="submit" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:white; padding:9px 20px; border-radius:8px; font-size:13px; font-weight:600; border:none; cursor:pointer;">
-                            {{ isset($tip) ? 'Perbarui' : 'Simpan' }}
-                        </button>
-                        <a href="{{ route('guide.index') }}" style="background:#f1f5f9; color:var(--text-secondary); padding:9px 20px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none;">Batal</a>
-                    </div>
-                </form>
-            </div>
+                <div class="px-5 py-3 bg-slate-50 flex items-center justify-end gap-2">
+                    <a href="{{ route('guide.index') }}" class="btn-itms btn-itms-secondary">Batal</a>
+                    <button type="submit" class="btn-itms btn-itms-primary">{{ isset($tip) ? 'Perbarui' : 'Simpan' }}</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -104,7 +84,6 @@
         document.getElementById(textId).value = picker.value;
         document.getElementById(hiddenId).value = picker.value;
     }
-    // Sync color pickers on load
     document.querySelector('[name="icon_bg"]')?.addEventListener('input', function() {
         document.getElementById('icon_bg_text').value = this.value;
         document.getElementById('icon_bg_color').value = this.value;
