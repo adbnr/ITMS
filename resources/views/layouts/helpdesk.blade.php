@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'ITMS Helpdesk — Portal Layanan Mandiri')</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +20,6 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
                 <a href="{{ route('helpdesk.index') }}" class="flex items-center gap-2.5 no-underline text-slate-900 shrink-0">
-                    <img src="/logo.png" alt="ITMS" class="w-7 h-7 rounded border border-slate-200 object-contain bg-white p-0.5">
                     <span class="text-sm font-bold tracking-tight">ITMS Helpdesk</span>
                 </a>
                 <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-[11px] font-medium text-emerald-700">

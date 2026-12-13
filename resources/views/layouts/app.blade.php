@@ -7,10 +7,6 @@
 
         <title>ITMS — Manajemen Layanan TI</title>
 
-        {{-- Favicon --}}
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
         <!-- Fonts: Inter + JetBrains Mono -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,7 +166,6 @@
                 {{-- Brand --}}
                 <div class="sidebar-brand">
                     <a href="{{ route('dashboard') }}" class="sidebar-brand-link">
-                        <img src="/logo.png" alt="ITMS" class="w-7 h-7 rounded border border-slate-200 object-contain bg-white p-0.5 shrink-0">
                         <div class="sidebar-brand-text">
                             ITMS
                             <span class="sidebar-brand-version">v1.0</span>

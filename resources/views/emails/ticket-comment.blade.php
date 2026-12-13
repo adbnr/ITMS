@@ -14,18 +14,9 @@
                         <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                             <tr>
                                 <td>
-                                    <table cellpadding="0" cellspacing="0" role="presentation">
-                                        <tr>
-                                            <td style="background:#ffffff; border-radius:8px; padding:4px; line-height:0;">
-                                                <img src="{{ url('/logo.png') }}" alt="IT Helpdesk" width="40" height="40" style="display:block; border-radius:6px;">
-                                            </td>
-                                            <td style="padding-left:12px;">
-                                                <h1 style="margin:0; font-size:24px; font-weight:800; font-family:'Inter','Segoe UI',sans-serif;">
-                                                    <span style="color:#ffffff;">IT HELP</span><span style="color:#f6ad55;">DESK</span>
-                                                </h1>
-                                            </td>
-                                        </tr>
-                                    </table>
+                                    <h1 style="margin:0; font-size:24px; font-weight:800; font-family:'Inter','Segoe UI',sans-serif;">
+                                        <span style="color:#ffffff;">IT HELP</span><span style="color:#f6ad55;">DESK</span>
+                                    </h1>
                                 </td>
                                 <td align="right" valign="middle">
                                     <span style="display:inline-block; background:rgba(255,255,255,0.15); color:#ffffff; font-size:11px; font-weight:700; font-family:'Inter','Segoe UI',sans-serif; padding:5px 14px; border-radius:20px;">Balasan Baru</span>

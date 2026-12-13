@@ -7,10 +7,6 @@
 
         <title>ITMS — Autentikasi</title>
 
-        {{-- Favicon --}}
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
         <!-- Fonts: Inter + JetBrains Mono -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +21,6 @@
             <div class="w-full sm:max-w-sm">
                 <div class="flex items-center justify-between mb-5">
                     <a href="{{ route('helpdesk.index') }}" class="inline-flex items-center gap-2.5 no-underline text-slate-900">
-                        <img src="/logo.png" alt="ITMS" class="w-7 h-7 rounded border border-slate-200 object-contain bg-white p-0.5">
                         <span class="text-sm font-bold tracking-tight">ITMS</span>
                         <span class="font-mono text-[10px] text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">v1.0</span>
                     </a>
